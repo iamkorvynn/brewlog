@@ -134,14 +134,17 @@ class _ExportScreenState extends State<ExportScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                ExpansionTile(
-                  title: const Text('Preview brews CSV'),
-                  children: [
-                    SelectableText(
-                      brewsCsv.isEmpty ? '(no brews yet)' : brewsCsv,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+                Material(
+                  type: MaterialType.transparency,
+                  child: ExpansionTile(
+                    title: const Text('Preview brews CSV'),
+                    children: [
+                      SelectableText(
+                        brewsCsv.isEmpty ? '(no brews yet)' : brewsCsv,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
