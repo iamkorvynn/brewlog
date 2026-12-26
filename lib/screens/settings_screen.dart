@@ -292,41 +292,46 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: BrewTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: PhosphorIcon(
-                    prefs.notificationsEnabled
-                        ? PhosphorIconsRegular.bell
-                        : PhosphorIconsRegular.bellSlash,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(BrewTheme.radiusCard),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: PhosphorIcon(
+                      prefs.notificationsEnabled
+                          ? PhosphorIconsRegular.bell
+                          : PhosphorIconsRegular.bellSlash,
+                    ),
+                    title: const Text('Reminder preference'),
+                    subtitle: const Text(
+                      'Saved locally only (no background notifications scheduled)',
+                    ),
+                    value: prefs.notificationsEnabled,
+                    onChanged: controller.setNotificationsEnabled,
                   ),
-                  title: const Text('Reminder preference'),
-                  subtitle: const Text(
-                    'Saved locally only (no background notifications scheduled)',
-                  ),
-                  value: prefs.notificationsEnabled,
-                  onChanged: controller.setNotificationsEnabled,
-                ),
-                const Divider(),
-                ListTile(
-                  leading: const PhosphorIcon(
-                    PhosphorIconsRegular.slidersHorizontal,
-                  ),
-                  title: const Text('Methods & equipment'),
-                  subtitle: Text(
-                    '${controller.methods.length} methods · ${controller.equipment.length} items',
-                  ),
-                  trailing: const PhosphorIcon(
-                    PhosphorIconsRegular.caretRight,
-                    size: 18,
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    BrewPageRoute<void>(
-                      builder: (_) => const MethodsEquipmentScreen(),
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.slidersHorizontal,
+                    ),
+                    title: const Text('Methods & equipment'),
+                    subtitle: Text(
+                      '${controller.methods.length} methods · ${controller.equipment.length} items',
+                    ),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      BrewPageRoute<void>(
+                        builder: (_) => const MethodsEquipmentScreen(),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -334,39 +339,44 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: BrewTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const PhosphorIcon(PhosphorIconsRegular.export),
-                  title: const Text('Export data as JSON'),
-                  subtitle: const Text('View or copy full v1 backup'),
-                  onTap: () => _exportJson(context),
-                ),
-                const Divider(),
-                ListTile(
-                  leading:
-                      const PhosphorIcon(PhosphorIconsRegular.uploadSimple),
-                  title: const Text('Import data from JSON'),
-                  subtitle: const Text('Strict schema & reference validation'),
-                  onTap: () => _importJson(context),
-                ),
-                const Divider(),
-                ListTile(
-                  leading: PhosphorIcon(
-                    PhosphorIconsRegular.trash,
-                    color: isDark ? BrewColors.darkBerry : BrewColors.berry,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(BrewTheme.radiusCard),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.export),
+                    title: const Text('Export data as JSON'),
+                    subtitle: const Text('View or copy full v1 backup'),
+                    onTap: () => _exportJson(context),
                   ),
-                  title: Text(
-                    'Clear all data',
-                    style: TextStyle(
+                  const Divider(),
+                  ListTile(
+                    leading:
+                        const PhosphorIcon(PhosphorIconsRegular.uploadSimple),
+                    title: const Text('Import data from JSON'),
+                    subtitle: const Text('Strict schema & reference validation'),
+                    onTap: () => _importJson(context),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: PhosphorIcon(
+                      PhosphorIconsRegular.trash,
                       color: isDark ? BrewColors.darkBerry : BrewColors.berry,
-                      fontWeight: FontWeight.w600,
                     ),
+                    title: Text(
+                      'Clear all data',
+                      style: TextStyle(
+                        color: isDark ? BrewColors.darkBerry : BrewColors.berry,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: const Text('Delete all beans, brews, and gear'),
+                    onTap: () => _clearAll(context),
                   ),
-                  subtitle: const Text('Delete all beans, brews, and gear'),
-                  onTap: () => _clearAll(context),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -374,29 +384,34 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             decoration: BrewTheme.cardDecoration(context),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const PhosphorIcon(PhosphorIconsRegular.fileText),
-                  title: const Text('Open-source licences'),
-                  subtitle: const Text('Lora, Work Sans, Phosphor Icons'),
-                  trailing: const PhosphorIcon(
-                    PhosphorIconsRegular.caretRight,
-                    size: 18,
-                  ),
-                  onTap: () => Navigator.of(context).push(
-                    BrewPageRoute<void>(
-                      builder: (_) => const LicencesScreen(),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(BrewTheme.radiusCard),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.fileText),
+                    title: const Text('Open-source licences'),
+                    subtitle: const Text('Lora, Work Sans, Phosphor Icons'),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      BrewPageRoute<void>(
+                        builder: (_) => const LicencesScreen(),
+                      ),
                     ),
                   ),
-                ),
-                const Divider(),
-                const ListTile(
-                  leading: PhosphorIcon(PhosphorIconsRegular.info),
-                  title: Text('BrewLog'),
-                  subtitle: Text('Version 1.0.0+1 · Offline-first SQLite'),
-                ),
-              ],
+                  const Divider(),
+                  const ListTile(
+                    leading: PhosphorIcon(PhosphorIconsRegular.info),
+                    title: Text('BrewLog'),
+                    subtitle: Text('Version 1.0.0+1 · Offline-first SQLite'),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

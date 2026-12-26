@@ -23,6 +23,7 @@ class BrewLogController extends ChangeNotifier {
   bool get isLoaded => _isLoaded;
 
   int _loadedStreams = 0;
+  int _prefsWriteVersion = 0;
 
   AppPreferences _preferences = const AppPreferences();
   AppPreferences get preferences => _preferences;
@@ -91,6 +92,10 @@ class BrewLogController extends ChangeNotifier {
 
     _subs.add(
       repository.watchPreferences().listen((value) {
+        if (_prefsWriteVersion > 0) {
+          if (!_isLoaded) markLoaded();
+          return;
+        }
         _preferences = value;
         markLoaded();
       }),
@@ -269,8 +274,16 @@ class BrewLogController extends ChangeNotifier {
 
   Future<void> updatePreferences(AppPreferences next) async {
     _preferences = next;
+    _prefsWriteVersion++;
+    final version = _prefsWriteVersion;
     _notify();
-    await repository.savePreferences(next);
+    try {
+      await repository.savePreferences(next);
+    } finally {
+      if (_prefsWriteVersion == version) {
+        _prefsWriteVersion = 0;
+      }
+    }
   }
 
   Future<void> completeOnboarding() async {

@@ -88,25 +88,30 @@ class _LicencesScreenState extends State<LicencesScreen> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Container(
                     decoration: BrewTheme.cardDecoration(context),
-                    child: ExpansionTile(
-                      shape: const Border(),
-                      collapsedShape: const Border(),
-                      title: Text(
-                        entry.title,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      childrenPadding:
-                          const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      children: [
-                        SelectableText(
-                          texts[i],
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 11.5,
-                            height: 1.45,
-                          ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      borderRadius: BorderRadius.circular(BrewTheme.radiusCard),
+                      clipBehavior: Clip.antiAlias,
+                      child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        title: Text(
+                          entry.title,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
-                      ],
+                        childrenPadding:
+                            const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        children: [
+                          SelectableText(
+                            texts[i],
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11.5,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
