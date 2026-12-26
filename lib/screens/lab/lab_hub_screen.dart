@@ -8,6 +8,7 @@ import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
 import 'grinder_screen.dart';
 import 'water_screen.dart';
+import 'timer_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -66,6 +67,15 @@ class LabHubScreen extends StatelessWidget {
               ? null
               : '${controller.waterRecipes.length} '
                     '${controller.waterRecipes.length == 1 ? 'recipe' : 'recipes'}',
+        ),
+        LabModuleEntry(
+          title: 'Guided brew timer',
+          subtitle: 'Step-by-step pours with lap splits',
+          icon: PhosphorIconsRegular.timer,
+          builder: (_) => const TimerScreen(),
+          badge: controller.timerSteps.isEmpty
+              ? null
+              : '${controller.timerSteps.length} steps',
         ),
       ],
     };
