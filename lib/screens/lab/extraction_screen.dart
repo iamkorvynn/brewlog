@@ -289,8 +289,98 @@ class _ExtractionScreenState extends State<ExtractionScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          LabSectionCard(
+            title: 'Reading history',
+            icon: PhosphorIconsRegular.clockCounterClockwise,
+            child: controller.extractionReadings.isEmpty
+                ? const LabEmptyState(
+                    icon: PhosphorIconsRegular.flask,
+                    title: 'No readings yet',
+                    message:
+                        'Measure a brew with a refractometer and save the '
+                        'TDS above. Your extraction trend will build here.',
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: LabMetric(
+                              label: 'Average EY',
+                              value:
+                                  ExtractionCalculator.averageEy(
+                                    controller.extractionReadings,
+                                  ) ??
+                                  0,
+                              suffix: '%',
+                            ),
+                          ),
+                          Expanded(
+                            child: LabMetric(
+                              label: 'In ideal box',
+                              value:
+                                  ExtractionCalculator.idealShare(
+                                    controller.extractionReadings,
+                                  ) *
+                                  100,
+                              decimals: 0,
+                              suffix: '%',
+                            ),
+                          ),
+                          Expanded(
+                            child: LabMetric(
+                              label: 'Readings',
+                              value: controller.extractionReadings.length
+                                  .toDouble(),
+                              decimals: 0,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 28),
+                      for (
+                        var i = 0;
+                        i < controller.extractionReadings.length;
+                        i++
+                      )
+                        _historyTile(context, controller, i),
+                    ],
+                  ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _historyTile(
+    BuildContext context,
+    BrewLogController controller,
+    int index,
+  ) {
+    final reading = controller.extractionReadings[index];
+    final ey = ExtractionCalculator.eyForReading(reading);
+    final bean = controller.beanById(reading.beanId);
+    final zone = ey == null
+        ? null
+        : ExtractionCalculator.classify(
+            eyPercent: ey,
+            tdsPercent: reading.tdsPercent,
+          );
+    return LabRecordTile(
+      index: index,
+      icon: PhosphorIconsRegular.flask,
+      title:
+          '${ey?.toStringAsFixed(1) ?? '—'}% EY · ${reading.tdsPercent.toStringAsFixed(2)}% TDS',
+      subtitle: [
+        if (zone != null) zone.label,
+        '${reading.doseGrams.toStringAsFixed(1)}g → ${reading.yieldGrams.toStringAsFixed(0)}g',
+        if (bean != null) bean.name,
+        labDateLabel(reading.measuredAt),
+        if (reading.notes != null) reading.notes!,
+      ].join(' · '),
+      onDelete: () => controller.deleteExtractionReading(reading.id),
     );
   }
 }
