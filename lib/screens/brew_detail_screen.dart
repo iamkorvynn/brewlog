@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/brewlog_repository.dart';
+import '../domain/logic/cost_analytics.dart';
 import '../domain/logic/date_utils.dart';
+import '../domain/logic/extraction_calculator.dart';
 import '../domain/logic/unit_converter.dart';
 import '../domain/logic/validators.dart';
 import '../state/brewlog_controller.dart';
@@ -28,10 +30,7 @@ class BrewDetailScreen extends StatelessWidget {
 
     final beanName = controller.beanById(brew.beanId)?.name;
     final methodName = controller.methodById(brew.methodId)?.name;
-    final suggestedName = [
-      ?methodName,
-      ?beanName,
-    ].join(' — ');
+    final suggestedName = [?methodName, ?beanName].join(' — ');
 
     final nameCtrl = TextEditingController(
       text: suggestedName.isEmpty ? 'Saved recipe' : suggestedName,
@@ -85,9 +84,8 @@ class BrewDetailScreen extends StatelessWidget {
     );
     await controller.toggleBrewFavourite(brew.id, true);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saved to Recipes.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Saved to Recipes.')));
   }
 
   @override
@@ -107,8 +105,10 @@ class BrewDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Future<void> confirmDelete() async {
-      final doseLabel =
-          UnitConverter.formatWeight(brew.doseGrams, prefs.weightUnit);
+      final doseLabel = UnitConverter.formatWeight(
+        brew.doseGrams,
+        prefs.weightUnit,
+      );
       final ok = await showConfirmDialog(
         context,
         title: 'Delete this brew?',
@@ -126,8 +126,7 @@ class BrewDetailScreen extends StatelessWidget {
         title: const Text('Brew detail'),
         actions: [
           IconButton(
-            tooltip:
-                brew.isFavourite ? 'Remove favourite' : 'Mark favourite',
+            tooltip: brew.isFavourite ? 'Remove favourite' : 'Mark favourite',
             onPressed: () =>
                 controller.toggleBrewFavourite(brew.id, !brew.isFavourite),
             icon: PhosphorIcon(
@@ -186,11 +185,10 @@ class BrewDetailScreen extends StatelessWidget {
                     onTap: bean == null
                         ? null
                         : () => Navigator.of(context).push(
-                              BrewPageRoute<void>(
-                                builder: (_) =>
-                                    BeanDetailScreen(beanId: bean.id),
-                              ),
+                            BrewPageRoute<void>(
+                              builder: (_) => BeanDetailScreen(beanId: bean.id),
                             ),
+                          ),
                     child: Text(
                       bean?.name ?? 'Unlinked bean',
                       style: Theme.of(context).textTheme.headlineMedium,
@@ -200,10 +198,10 @@ class BrewDetailScreen extends StatelessWidget {
                   Text(
                     method?.name ?? 'No method',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: isDark
-                              ? BrewColors.darkCaramel
-                              : BrewColors.caramelDeep,
-                        ),
+                      color: isDark
+                          ? BrewColors.darkCaramel
+                          : BrewColors.caramelDeep,
+                    ),
                   ),
                   if (brew.rating != null) ...[
                     const SizedBox(height: 12),
@@ -339,6 +337,8 @@ class BrewDetailScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
+          _BrewLabSection(controller: controller, brewId: brew.id),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
@@ -370,6 +370,69 @@ class BrewDetailScreen extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lab data linked to this brew: extraction readings, flavour entries,
+/// cup cost, and timer laps.
+class _BrewLabSection extends StatelessWidget {
+  const _BrewLabSection({required this.controller, required this.brewId});
+
+  final BrewLogController controller;
+  final int brewId;
+
+  @override
+  Widget build(BuildContext context) {
+    final brew = controller.brews.where((b) => b.id == brewId).firstOrNull;
+    if (brew == null) return const SizedBox.shrink();
+    final readings = controller.extractionReadings.where(
+      (r) => r.brewId == brewId,
+    );
+    final flavours = controller.flavourEntries.where((e) => e.brewId == brewId);
+    final laps = controller.timerLaps.where((l) => l.brewId == brewId);
+    final cost = CostAnalytics.brewCost(brew, controller.beansById);
+    if (readings.isEmpty && flavours.isEmpty && laps.isEmpty && cost == null) {
+      return const SizedBox.shrink();
+    }
+    final rows = <(String, String)>[
+      if (cost != null) ('Cup cost', CostAnalytics.formatMoney(cost)),
+      for (final reading in readings)
+        (
+          'Extraction',
+          '${ExtractionCalculator.eyForReading(reading)?.toStringAsFixed(1) ?? '—'}% EY '
+              'at ${reading.tdsPercent.toStringAsFixed(2)}% TDS',
+        ),
+      for (final entry in flavours)
+        (
+          'Flavour',
+          '${entry.descriptor} (${entry.category}, '
+              'intensity ${entry.intensity.toStringAsFixed(1)}/5)',
+        ),
+      if (laps.isNotEmpty)
+        ('Timer laps', '${laps.length} splits saved for this brew'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BrewTheme.cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const EyebrowLabel('Lab data'),
+          const SizedBox(height: 10),
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 110, child: EyebrowLabel(label)),
+                  Expanded(child: Text(value)),
+                ],
+              ),
+            ),
         ],
       ),
     );
