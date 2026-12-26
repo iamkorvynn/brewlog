@@ -156,6 +156,12 @@ void main() {
       expect(find.text('BEANS IN STOCK'), findsOneWidget);
       expect(find.text('BREWS THIS WEEK'), findsOneWidget);
       expect(find.text('Freshness & stock alerts'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Brews per method'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpFrames(tester, count: 4, stepMs: 80);
       expect(find.text('Brews per method'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Recent brews'),
