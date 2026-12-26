@@ -7,6 +7,7 @@ import '../domain/logic/freshness_calculator.dart';
 import '../domain/logic/grinder_log_analyzer.dart';
 import '../domain/logic/inventory_forecast.dart';
 import '../domain/logic/storage_tracker.dart';
+import '../domain/models/lab_records.dart';
 import '../domain/logic/unit_converter.dart';
 import '../state/brewlog_controller.dart';
 import '../theme/brew_colors.dart';
@@ -418,6 +419,7 @@ class _BeanLabInsights extends StatelessWidget {
               '${bestGrind.rating != null ? ' · rated ${bestGrind.rating!.toStringAsFixed(1)}' : ''}',
         ),
     ];
+    final frozen = StorageTracker.isFrozen(events);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BrewTheme.cardDecoration(context),
@@ -435,6 +437,33 @@ class _BeanLabInsights extends StatelessWidget {
                 ],
               ),
             ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            children: [
+              ActionChip(
+                avatar: PhosphorIcon(
+                  frozen
+                      ? PhosphorIconsRegular.sun
+                      : PhosphorIconsRegular.snowflake,
+                  size: 17,
+                ),
+                label: Text(frozen ? 'Log thaw' : 'Log freeze'),
+                onPressed: () {
+                  final now = DateTime.now();
+                  controller.addStorageEvent(
+                    StorageEvent(
+                      id: 0,
+                      beanId: beanId,
+                      eventType: frozen ? 'thawed' : 'frozen',
+                      occurredAt: now,
+                      createdAt: now,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ],
       ),
     );
