@@ -19,6 +19,7 @@ import 'wishlist_screen.dart';
 import 'digest_screen.dart';
 import 'export_screen.dart';
 import 'deep_stats_screen.dart';
+import 'library_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -177,6 +178,15 @@ class LabHubScreen extends StatelessWidget {
           icon: PhosphorIconsRegular.chartLineUp,
           builder: (_) => const DeepStatsScreen(),
           badge: null,
+        ),
+        LabModuleEntry(
+          title: 'Filters & photos',
+          subtitle: 'Saved filter presets, photo timeline',
+          icon: PhosphorIconsRegular.image,
+          builder: (_) => const LibraryScreen(),
+          badge: controller.savedFilters.isEmpty
+              ? null
+              : '${controller.savedFilters.length} filters',
         ),
       ],
     };
