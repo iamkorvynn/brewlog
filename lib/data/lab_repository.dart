@@ -774,4 +774,161 @@ class LabRepository {
         sizeBytes: row.sizeBytes,
         createdAt: row.createdAt,
       );
+
+  // --- Backup restore (explicit ids preserved) ---
+  Future<void> clearLabTables({bool keepSnapshots = true}) async {
+    await database.transaction(() async {
+      if (!keepSnapshots) await database.delete(database.backupSnapshots).go();
+      await database.delete(database.brewPhotos).go();
+      await database.delete(database.savedFilters).go();
+      await database.delete(database.experimentNotes).go();
+      await database.delete(database.recipeVersions).go();
+      await database.delete(database.roasterEntries).go();
+      await database.delete(database.wishlistItems).go();
+      await database.delete(database.maintenanceTasks).go();
+      await database.delete(database.storageEvents).go();
+      await database.delete(database.flavourEntries).go();
+      await database.delete(database.timerLaps).go();
+      await database.delete(database.timerSteps).go();
+      await database.delete(database.waterRecipes).go();
+      await database.delete(database.grinderSettingLogs).go();
+      await database.delete(database.extractionReadings).go();
+    });
+  }
+
+  Future<void> restoreExtractionReadings(
+    List<lab.ExtractionReading> records,
+  ) async {
+    for (final record in records) {
+      await database
+          .into(database.extractionReadings)
+          .insert(
+            _companionExtractionReading(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreGrinderSettingLogs(
+    List<lab.GrinderSettingLog> records,
+  ) async {
+    for (final record in records) {
+      await database
+          .into(database.grinderSettingLogs)
+          .insert(
+            _companionGrinderSettingLog(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreWaterRecipes(List<lab.WaterRecipe> records) async {
+    for (final record in records) {
+      await database
+          .into(database.waterRecipes)
+          .insert(_companionWaterRecipe(record).copyWith(id: Value(record.id)));
+    }
+  }
+
+  Future<void> restoreTimerSteps(List<lab.TimerStep> records) async {
+    for (final record in records) {
+      await database
+          .into(database.timerSteps)
+          .insert(_companionTimerStep(record).copyWith(id: Value(record.id)));
+    }
+  }
+
+  Future<void> restoreTimerLaps(List<lab.TimerLap> records) async {
+    for (final record in records) {
+      await database
+          .into(database.timerLaps)
+          .insert(_companionTimerLap(record).copyWith(id: Value(record.id)));
+    }
+  }
+
+  Future<void> restoreFlavourEntries(List<lab.FlavourEntry> records) async {
+    for (final record in records) {
+      await database
+          .into(database.flavourEntries)
+          .insert(
+            _companionFlavourEntry(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreStorageEvents(List<lab.StorageEvent> records) async {
+    for (final record in records) {
+      await database
+          .into(database.storageEvents)
+          .insert(
+            _companionStorageEvent(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreMaintenanceTasks(
+    List<lab.MaintenanceTask> records,
+  ) async {
+    for (final record in records) {
+      await database
+          .into(database.maintenanceTasks)
+          .insert(
+            _companionMaintenanceTask(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreWishlistItems(List<lab.WishlistItem> records) async {
+    for (final record in records) {
+      await database
+          .into(database.wishlistItems)
+          .insert(
+            _companionWishlistItem(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreRoasterEntries(List<lab.RoasterEntry> records) async {
+    for (final record in records) {
+      await database
+          .into(database.roasterEntries)
+          .insert(
+            _companionRoasterEntry(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreRecipeVersions(List<lab.RecipeVersion> records) async {
+    for (final record in records) {
+      await database
+          .into(database.recipeVersions)
+          .insert(
+            _companionRecipeVersion(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreExperimentNotes(List<lab.ExperimentNote> records) async {
+    for (final record in records) {
+      await database
+          .into(database.experimentNotes)
+          .insert(
+            _companionExperimentNote(record).copyWith(id: Value(record.id)),
+          );
+    }
+  }
+
+  Future<void> restoreSavedFilters(List<lab.SavedFilter> records) async {
+    for (final record in records) {
+      await database
+          .into(database.savedFilters)
+          .insert(_companionSavedFilter(record).copyWith(id: Value(record.id)));
+    }
+  }
+
+  Future<void> restoreBrewPhotos(List<lab.BrewPhoto> records) async {
+    for (final record in records) {
+      await database
+          .into(database.brewPhotos)
+          .insert(_companionBrewPhoto(record).copyWith(id: Value(record.id)));
+    }
+  }
 }
