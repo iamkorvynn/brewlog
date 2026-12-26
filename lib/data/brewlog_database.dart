@@ -129,6 +129,13 @@ class AppSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get onboardingCompleted =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get digestEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get digestHour => integer().withDefault(const Constant(8))();
+  RealColumn get lowStockThresholdGrams =>
+      real().withDefault(const Constant(60.0))();
+  IntColumn get freshnessAlertDays =>
+      integer().withDefault(const Constant(7))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -137,12 +144,16 @@ class AppSettings extends Table {
 /// Refractometer TDS reading for a brew, used for extraction-yield math. Starts empty; never seeded.
 class ExtractionReadings extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get brewId => integer()
-      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get beanId => integer()
-      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
-      .nullable()();
+  IntColumn get brewId => integer().nullable().references(
+    BrewSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get beanId => integer().nullable().references(
+    CoffeeBeans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get measuredAt => dateTime()();
   RealColumn get doseGrams => real()();
   RealColumn get yieldGrams => real()();
@@ -157,16 +168,22 @@ class ExtractionReadings extends Table {
 /// One grinder dial-in observation for a bean/method/equipment combo. Starts empty; never seeded.
 class GrinderSettingLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get beanId => integer()
-      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get methodId => integer()
-      .references(BrewMethods, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get equipmentId => integer()
-      .references(EquipmentItems, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get settingLabel => text().withLength(min: 1, max: 120)()();
+  IntColumn get beanId => integer().nullable().references(
+    CoffeeBeans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get methodId => integer().nullable().references(
+    BrewMethods,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get equipmentId => integer().nullable().references(
+    EquipmentItems,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get settingLabel => text().withLength(min: 1, max: 120)();
   RealColumn get settingValue => real().nullable()();
   BoolColumn get dialedIn => boolean().withDefault(const Constant(false))();
   RealColumn get rating => real().nullable()();
@@ -179,7 +196,7 @@ class GrinderSettingLogs extends Table {
 /// Mineral water recipe: grams of each salt per batch volume. Starts empty; never seeded.
 class WaterRecipes extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
   RealColumn get volumeMl => real().withDefault(const Constant(1000.0))();
   RealColumn get epsomGrams => real().withDefault(const Constant(0.0))();
   RealColumn get gypsumGrams => real().withDefault(const Constant(0.0))();
@@ -198,13 +215,17 @@ class WaterRecipes extends Table {
 /// One step of a user-built guided brew timer sequence. Starts empty; never seeded.
 class TimerSteps extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get methodId => integer()
-      .references(BrewMethods, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get recipeId => integer()
-      .references(BrewRecipes, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get title => text().withLength(min: 1, max: 120)()();
+  IntColumn get methodId => integer().nullable().references(
+    BrewMethods,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get recipeId => integer().nullable().references(
+    BrewRecipes,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get title => text().withLength(min: 1, max: 120)();
   TextColumn get instruction => text().nullable()();
   IntColumn get durationSeconds => integer()();
   RealColumn get targetWaterGrams => real().nullable()();
@@ -216,11 +237,13 @@ class TimerSteps extends Table {
 /// Recorded lap split from a guided timer run. Starts empty; never seeded.
 class TimerLaps extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get brewId => integer()
-      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get sessionLabel => text().withLength(min: 1, max: 120)()();
-  TextColumn get stepTitle => text().withLength(min: 1, max: 120)()();
+  IntColumn get brewId => integer().nullable().references(
+    BrewSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get sessionLabel => text().withLength(min: 1, max: 120)();
+  TextColumn get stepTitle => text().withLength(min: 1, max: 120)();
   IntColumn get splitSeconds => integer()();
   IntColumn get totalSeconds => integer()();
   DateTimeColumn get recordedAt => dateTime()();
@@ -230,14 +253,18 @@ class TimerLaps extends Table {
 /// One tasted flavour descriptor with intensity, from the lexicon. Starts empty; never seeded.
 class FlavourEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get brewId => integer()
-      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get beanId => integer()
-      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get category => text().withLength(min: 1, max: 120)()();
-  TextColumn get descriptor => text().withLength(min: 1, max: 120)()();
+  IntColumn get brewId => integer().nullable().references(
+    BrewSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get beanId => integer().nullable().references(
+    CoffeeBeans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get category => text().withLength(min: 1, max: 120)();
+  TextColumn get descriptor => text().withLength(min: 1, max: 120)();
   RealColumn get intensity => real().withDefault(const Constant(3.0))();
   TextColumn get notes => text().nullable()();
   DateTimeColumn get tastedAt => dateTime()();
@@ -250,7 +277,7 @@ class StorageEvents extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get beanId =>
       integer().references(CoffeeBeans, #id, onDelete: KeyAction.cascade)();
-  TextColumn get eventType => text().withLength(min: 1, max: 120)()();
+  TextColumn get eventType => text().withLength(min: 1, max: 120)();
   DateTimeColumn get occurredAt => dateTime()();
   RealColumn get grams => real().nullable()();
   TextColumn get notes => text().nullable()();
@@ -260,10 +287,12 @@ class StorageEvents extends Table {
 /// Recurring equipment care task (descale, clean, burr check...). Starts empty; never seeded.
 class MaintenanceTasks extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get equipmentId => integer()
-      .references(EquipmentItems, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get title => text().withLength(min: 1, max: 120)()();
+  IntColumn get equipmentId => integer().nullable().references(
+    EquipmentItems,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get title => text().withLength(min: 1, max: 120)();
   TextColumn get taskType => text().withDefault(const Constant('clean'))();
   IntColumn get intervalDays => integer().withDefault(const Constant(30))();
   DateTimeColumn get lastDoneAt => dateTime().nullable()();
@@ -278,10 +307,10 @@ class MaintenanceTasks extends Table {
 /// Cafe, beans, or gear the user wants to try or buy. Starts empty; never seeded.
 class WishlistItems extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get kind => text()
-      .withLength(min: 1, max: 120)()
-      .withDefault(const Constant('beans'))();
+      .withDefault(const Constant('beans'))
+      .withLength(min: 1, max: 120)();
   TextColumn get roaster => text().nullable()();
   TextColumn get location => text().nullable()();
   IntColumn get priority => integer().withDefault(const Constant(3))();
@@ -295,7 +324,7 @@ class WishlistItems extends Table {
 /// Roaster directory entry with visit/rating notes. Starts empty; never seeded.
 class RoasterEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get location => text().nullable()();
   TextColumn get website => text().nullable()();
   RealColumn get rating => real().nullable()();
@@ -324,14 +353,16 @@ class RecipeVersions extends Table {
 /// A/B brewing experiment with hypothesis and verdict. Starts empty; never seeded.
 class ExperimentNotes extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 120)()();
-  IntColumn get recipeId => integer()
-      .references(BrewRecipes, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  TextColumn get variable => text().withLength(min: 1, max: 120)()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  IntColumn get recipeId => integer().nullable().references(
+    BrewRecipes,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get variable => text().withLength(min: 1, max: 120)();
   TextColumn get hypothesis => text().nullable()();
-  TextColumn get variantA => text().withLength(min: 1, max: 120)()();
-  TextColumn get variantB => text().withLength(min: 1, max: 120)()();
+  TextColumn get variantA => text().withLength(min: 1, max: 120)();
+  TextColumn get variantB => text().withLength(min: 1, max: 120)();
   TextColumn get resultNotes => text().nullable()();
   TextColumn get winner => text().nullable()();
   RealColumn get ratingA => real().nullable()();
@@ -343,10 +374,10 @@ class ExperimentNotes extends Table {
 /// Named, reusable beans/brews filter preset. Starts empty; never seeded.
 class SavedFilters extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get scope => text()
-      .withLength(min: 1, max: 120)()
-      .withDefault(const Constant('brews'))();
+      .withDefault(const Constant('brews'))
+      .withLength(min: 1, max: 120)();
   TextColumn get queryText => text().nullable()();
   RealColumn get minRating => real().nullable()();
   BoolColumn get favouritesOnly =>
@@ -361,12 +392,16 @@ class SavedFilters extends Table {
 /// Photo attached to a brew or bean for the photo timeline. Starts empty; never seeded.
 class BrewPhotos extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get brewId => integer()
-      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
-      .nullable()();
-  IntColumn get beanId => integer()
-      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
-      .nullable()();
+  IntColumn get brewId => integer().nullable().references(
+    BrewSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get beanId => integer().nullable().references(
+    CoffeeBeans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   TextColumn get photoPath => text()();
   TextColumn get caption => text().nullable()();
   DateTimeColumn get takenAt => dateTime()();
@@ -376,7 +411,7 @@ class BrewPhotos extends Table {
 /// Versioned, checksummed in-app backup payload snapshot. Starts empty; never seeded.
 class BackupSnapshots extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get label => text().withLength(min: 1, max: 120)()();
+  TextColumn get label => text().withLength(min: 1, max: 120)();
   IntColumn get schemaVersion => integer()();
   TextColumn get payloadJson => text()();
   TextColumn get checksum => text()();
@@ -393,6 +428,21 @@ class BackupSnapshots extends Table {
     BrewRecipes,
     EquipmentItems,
     AppSettings,
+    ExtractionReadings,
+    GrinderSettingLogs,
+    WaterRecipes,
+    TimerSteps,
+    TimerLaps,
+    FlavourEntries,
+    StorageEvents,
+    MaintenanceTasks,
+    WishlistItems,
+    RoasterEntries,
+    RecipeVersions,
+    ExperimentNotes,
+    SavedFilters,
+    BrewPhotos,
+    BackupSnapshots,
   ],
 )
 class BrewLogDatabase extends _$BrewLogDatabase {
@@ -406,7 +456,7 @@ class BrewLogDatabase extends _$BrewLogDatabase {
   factory BrewLogDatabase.persistent() => BrewLogDatabase(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

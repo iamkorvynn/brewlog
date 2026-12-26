@@ -141,9 +141,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<List<domain.CoffeeBean>> getAllBeans() async {
-    final rows = await (db.select(db.coffeeBeans)
-          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
-        .get();
+    final rows = await (db.select(
+      db.coffeeBeans,
+    )..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])).get();
     return rows.map(_mapBean).toList();
   }
 
@@ -155,17 +155,20 @@ class BrewLogRepository {
   }
 
   Future<domain.CoffeeBean?> getBeanById(int id) async {
-    final row = await (db.select(db.coffeeBeans)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.coffeeBeans,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _mapBean(row);
   }
 
   Future<int> createBean(BeanDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
-    final safeRemaining =
-        draft.remainingGrams.clamp(0.0, draft.bagSizeGrams).toDouble();
-    return db.into(db.coffeeBeans).insert(
+    final safeRemaining = draft.remainingGrams
+        .clamp(0.0, draft.bagSizeGrams)
+        .toDouble();
+    return db
+        .into(db.coffeeBeans)
+        .insert(
           CoffeeBeansCompanion.insert(
             name: draft.name.trim(),
             roaster: Value(_cleanOptional(draft.roaster)),
@@ -187,8 +190,9 @@ class BrewLogRepository {
 
   Future<void> updateBean(int id, BeanDraft draft, {DateTime? now}) async {
     final ts = now ?? DateTime.now();
-    final safeRemaining =
-        draft.remainingGrams.clamp(0.0, draft.bagSizeGrams).toDouble();
+    final safeRemaining = draft.remainingGrams
+        .clamp(0.0, draft.bagSizeGrams)
+        .toDouble();
     await (db.update(db.coffeeBeans)..where((t) => t.id.equals(id))).write(
       CoffeeBeansCompanion(
         name: Value(draft.name.trim()),
@@ -222,10 +226,7 @@ class BrewLogRepository {
   Future<void> setBeanArchived(int id, bool archived, {DateTime? now}) async {
     final ts = now ?? DateTime.now();
     await (db.update(db.coffeeBeans)..where((t) => t.id.equals(id))).write(
-      CoffeeBeansCompanion(
-        isArchived: Value(archived),
-        updatedAt: Value(ts),
-      ),
+      CoffeeBeansCompanion(isArchived: Value(archived), updatedAt: Value(ts)),
     );
   }
 
@@ -238,9 +239,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<List<domain.BrewMethod>> getAllMethods() async {
-    final rows = await (db.select(db.brewMethods)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final rows = await (db.select(
+      db.brewMethods,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
     return rows.map(_mapMethod).toList();
   }
 
@@ -253,7 +254,9 @@ class BrewLogRepository {
 
   Future<int> createMethod(MethodDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
-    return db.into(db.brewMethods).insert(
+    return db
+        .into(db.brewMethods)
+        .insert(
           BrewMethodsCompanion.insert(
             name: draft.name.trim(),
             notes: Value(_cleanOptional(draft.notes)),
@@ -287,9 +290,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<List<domain.BrewSession>> getAllBrews() async {
-    final rows = await (db.select(db.brewSessions)
-          ..orderBy([(t) => OrderingTerm.desc(t.brewedAt)]))
-        .get();
+    final rows = await (db.select(
+      db.brewSessions,
+    )..orderBy([(t) => OrderingTerm.desc(t.brewedAt)])).get();
     return rows.map(_mapBrew).toList();
   }
 
@@ -301,9 +304,9 @@ class BrewLogRepository {
   }
 
   Future<domain.BrewSession?> getBrewById(int id) async {
-    final row = await (db.select(db.brewSessions)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.brewSessions,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _mapBrew(row);
   }
 
@@ -312,7 +315,9 @@ class BrewLogRepository {
   Future<int> logBrew(BrewDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
     return db.transaction(() async {
-      final brewId = await db.into(db.brewSessions).insert(
+      final brewId = await db
+          .into(db.brewSessions)
+          .insert(
             BrewSessionsCompanion.insert(
               beanId: Value(draft.beanId),
               methodId: Value(draft.methodId),
@@ -332,11 +337,7 @@ class BrewLogRepository {
           );
 
       if (draft.beanId != null) {
-        await _adjustBeanRemainingTx(
-          draft.beanId!,
-          -draft.doseGrams,
-          now: ts,
-        );
+        await _adjustBeanRemainingTx(draft.beanId!, -draft.doseGrams, now: ts);
       }
 
       return brewId;
@@ -349,9 +350,9 @@ class BrewLogRepository {
   Future<void> updateBrew(int id, BrewDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
     return db.transaction(() async {
-      final existing = await (db.select(db.brewSessions)
-            ..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final existing = await (db.select(
+        db.brewSessions,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (existing == null) return;
 
       if (existing.beanId == draft.beanId) {
@@ -417,14 +418,14 @@ class BrewLogRepository {
   Future<int> deleteBrew(int id, {DateTime? now}) {
     final ts = now ?? DateTime.now();
     return db.transaction(() async {
-      final existing = await (db.select(db.brewSessions)
-            ..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final existing = await (db.select(
+        db.brewSessions,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (existing == null) return 0;
 
-      final deleted = await (db.delete(db.brewSessions)
-            ..where((t) => t.id.equals(id)))
-          .go();
+      final deleted = await (db.delete(
+        db.brewSessions,
+      )..where((t) => t.id.equals(id))).go();
 
       if (deleted > 0 && existing.beanId != null) {
         await _adjustBeanRemainingTx(
@@ -443,9 +444,9 @@ class BrewLogRepository {
     double deltaGrams, {
     required DateTime now,
   }) async {
-    final bean = await (db.select(db.coffeeBeans)
-          ..where((t) => t.id.equals(beanId)))
-        .getSingleOrNull();
+    final bean = await (db.select(
+      db.coffeeBeans,
+    )..where((t) => t.id.equals(beanId))).getSingleOrNull();
     if (bean == null) return;
 
     final adjusted = FreshnessCalculator.adjustRemaining(
@@ -466,9 +467,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<List<domain.BrewRecipe>> getAllRecipes() async {
-    final rows = await (db.select(db.brewRecipes)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final rows = await (db.select(
+      db.brewRecipes,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
     return rows.map(_mapRecipe).toList();
   }
 
@@ -481,7 +482,9 @@ class BrewLogRepository {
 
   Future<int> createRecipe(RecipeDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
-    return db.into(db.brewRecipes).insert(
+    return db
+        .into(db.brewRecipes)
+        .insert(
           BrewRecipesCompanion.insert(
             name: draft.name.trim(),
             methodId: Value(draft.methodId),
@@ -525,9 +528,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<List<domain.EquipmentItem>> getAllEquipment() async {
-    final rows = await (db.select(db.equipmentItems)
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final rows = await (db.select(
+      db.equipmentItems,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
     return rows.map(_mapEquipment).toList();
   }
 
@@ -540,7 +543,9 @@ class BrewLogRepository {
 
   Future<int> createEquipment(EquipmentDraft draft, {DateTime? now}) {
     final ts = now ?? DateTime.now();
-    return db.into(db.equipmentItems).insert(
+    return db
+        .into(db.equipmentItems)
+        .insert(
           EquipmentItemsCompanion.insert(
             name: draft.name.trim(),
             type: Value(draft.type.code),
@@ -578,8 +583,9 @@ class BrewLogRepository {
   // ---------------------------------------------------------------------------
 
   Future<AppPreferences> getPreferences() async {
-    final row = await (db.select(db.appSettings)..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final row = await (db.select(
+      db.appSettings,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     if (row == null) return const AppPreferences();
     return _mapPrefs(row);
   }
@@ -591,7 +597,9 @@ class BrewLogRepository {
   }
 
   Future<void> savePreferences(AppPreferences prefs) async {
-    await db.into(db.appSettings).insertOnConflictUpdate(
+    await db
+        .into(db.appSettings)
+        .insertOnConflictUpdate(
           AppSettingsCompanion(
             id: const Value(1),
             themePref: Value(prefs.themePref.code),
@@ -599,6 +607,10 @@ class BrewLogRepository {
             tempUnit: Value(prefs.tempUnit.code),
             notificationsEnabled: Value(prefs.notificationsEnabled),
             onboardingCompleted: Value(prefs.onboardingCompleted),
+            digestEnabled: Value(prefs.digestEnabled),
+            digestHour: Value(prefs.digestHour),
+            lowStockThresholdGrams: Value(prefs.lowStockThresholdGrams),
+            freshnessAlertDays: Value(prefs.freshnessAlertDays),
           ),
         );
   }
@@ -637,7 +649,9 @@ class BrewLogRepository {
       await _deleteAllRecordsTx();
 
       for (final method in payload.methods) {
-        await db.into(db.brewMethods).insert(
+        await db
+            .into(db.brewMethods)
+            .insert(
               BrewMethodsCompanion.insert(
                 id: Value(method.id),
                 name: method.name,
@@ -651,7 +665,9 @@ class BrewLogRepository {
       }
 
       for (final bean in payload.beans) {
-        await db.into(db.coffeeBeans).insert(
+        await db
+            .into(db.coffeeBeans)
+            .insert(
               CoffeeBeansCompanion.insert(
                 id: Value(bean.id),
                 name: bean.name,
@@ -673,7 +689,9 @@ class BrewLogRepository {
       }
 
       for (final brew in payload.brews) {
-        await db.into(db.brewSessions).insert(
+        await db
+            .into(db.brewSessions)
+            .insert(
               BrewSessionsCompanion.insert(
                 id: Value(brew.id),
                 beanId: Value(brew.beanId),
@@ -695,7 +713,9 @@ class BrewLogRepository {
       }
 
       for (final recipe in payload.recipes) {
-        await db.into(db.brewRecipes).insert(
+        await db
+            .into(db.brewRecipes)
+            .insert(
               BrewRecipesCompanion.insert(
                 id: Value(recipe.id),
                 name: recipe.name,
@@ -714,7 +734,9 @@ class BrewLogRepository {
       }
 
       for (final item in payload.equipment) {
-        await db.into(db.equipmentItems).insert(
+        await db
+            .into(db.equipmentItems)
+            .insert(
               EquipmentItemsCompanion.insert(
                 id: Value(item.id),
                 name: item.name,
@@ -727,16 +749,26 @@ class BrewLogRepository {
             );
       }
 
-      await db.into(db.appSettings).insertOnConflictUpdate(
+      await db
+          .into(db.appSettings)
+          .insertOnConflictUpdate(
             AppSettingsCompanion(
               id: const Value(1),
               themePref: Value(payload.preferences.themePref.code),
               weightUnit: Value(payload.preferences.weightUnit.code),
               tempUnit: Value(payload.preferences.tempUnit.code),
-              notificationsEnabled:
-                  Value(payload.preferences.notificationsEnabled),
-              onboardingCompleted:
-                  Value(payload.preferences.onboardingCompleted),
+              notificationsEnabled: Value(
+                payload.preferences.notificationsEnabled,
+              ),
+              onboardingCompleted: Value(
+                payload.preferences.onboardingCompleted,
+              ),
+              digestEnabled: Value(payload.preferences.digestEnabled),
+              digestHour: Value(payload.preferences.digestHour),
+              lowStockThresholdGrams: Value(
+                payload.preferences.lowStockThresholdGrams,
+              ),
+              freshnessAlertDays: Value(payload.preferences.freshnessAlertDays),
             ),
           );
     });
@@ -749,6 +781,21 @@ class BrewLogRepository {
   }
 
   Future<void> _deleteAllRecordsTx() async {
+    await db.delete(db.backupSnapshots).go();
+    await db.delete(db.brewPhotos).go();
+    await db.delete(db.savedFilters).go();
+    await db.delete(db.experimentNotes).go();
+    await db.delete(db.recipeVersions).go();
+    await db.delete(db.roasterEntries).go();
+    await db.delete(db.wishlistItems).go();
+    await db.delete(db.maintenanceTasks).go();
+    await db.delete(db.storageEvents).go();
+    await db.delete(db.flavourEntries).go();
+    await db.delete(db.timerLaps).go();
+    await db.delete(db.timerSteps).go();
+    await db.delete(db.waterRecipes).go();
+    await db.delete(db.grinderSettingLogs).go();
+    await db.delete(db.extractionReadings).go();
     await db.delete(db.brewRecipes).go();
     await db.delete(db.brewSessions).go();
     await db.delete(db.coffeeBeans).go();
@@ -767,32 +814,32 @@ class BrewLogRepository {
   }
 
   static domain.CoffeeBean _mapBean(CoffeeBean row) => domain.CoffeeBean(
-        id: row.id,
-        name: row.name,
-        roaster: row.roaster,
-        origin: row.origin,
-        roastDate: row.roastDate,
-        roastLevel: RoastLevel.fromCode(row.roastLevel),
-        bagSizeGrams: row.bagSizeGrams,
-        remainingGrams: row.remainingGrams,
-        price: row.price,
-        notes: row.notes,
-        photoPath: row.photoPath,
-        isFinished: row.isFinished,
-        isArchived: row.isArchived,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      );
+    id: row.id,
+    name: row.name,
+    roaster: row.roaster,
+    origin: row.origin,
+    roastDate: row.roastDate,
+    roastLevel: RoastLevel.fromCode(row.roastLevel),
+    bagSizeGrams: row.bagSizeGrams,
+    remainingGrams: row.remainingGrams,
+    price: row.price,
+    notes: row.notes,
+    photoPath: row.photoPath,
+    isFinished: row.isFinished,
+    isArchived: row.isArchived,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 
   static domain.BrewMethod _mapMethod(BrewMethod row) => domain.BrewMethod(
-        id: row.id,
-        name: row.name,
-        notes: row.notes,
-        defaultRatio: row.defaultRatio,
-        defaultTempC: row.defaultTempC,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      );
+    id: row.id,
+    name: row.name,
+    notes: row.notes,
+    defaultRatio: row.defaultRatio,
+    defaultTempC: row.defaultTempC,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 
   static domain.BrewSession _mapBrew(BrewSession row) {
     List<String> tags = const [];
@@ -824,19 +871,19 @@ class BrewLogRepository {
   }
 
   static domain.BrewRecipe _mapRecipe(BrewRecipe row) => domain.BrewRecipe(
-        id: row.id,
-        name: row.name,
-        methodId: row.methodId,
-        doseGrams: row.doseGrams,
-        yieldGrams: row.yieldGrams,
-        waterTempC: row.waterTempC,
-        grindSetting: row.grindSetting,
-        brewTimeSeconds: row.brewTimeSeconds,
-        notes: row.notes,
-        sourceBrewId: row.sourceBrewId,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      );
+    id: row.id,
+    name: row.name,
+    methodId: row.methodId,
+    doseGrams: row.doseGrams,
+    yieldGrams: row.yieldGrams,
+    waterTempC: row.waterTempC,
+    grindSetting: row.grindSetting,
+    brewTimeSeconds: row.brewTimeSeconds,
+    notes: row.notes,
+    sourceBrewId: row.sourceBrewId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 
   static domain.EquipmentItem _mapEquipment(EquipmentItem row) =>
       domain.EquipmentItem(
@@ -850,10 +897,14 @@ class BrewLogRepository {
       );
 
   static AppPreferences _mapPrefs(AppSetting row) => AppPreferences(
-        themePref: AppThemePref.fromCode(row.themePref),
-        weightUnit: WeightUnit.fromCode(row.weightUnit),
-        tempUnit: TempUnit.fromCode(row.tempUnit),
-        notificationsEnabled: row.notificationsEnabled,
-        onboardingCompleted: row.onboardingCompleted,
-      );
+    themePref: AppThemePref.fromCode(row.themePref),
+    weightUnit: WeightUnit.fromCode(row.weightUnit),
+    tempUnit: TempUnit.fromCode(row.tempUnit),
+    notificationsEnabled: row.notificationsEnabled,
+    onboardingCompleted: row.onboardingCompleted,
+    digestEnabled: row.digestEnabled,
+    digestHour: row.digestHour,
+    lowStockThresholdGrams: row.lowStockThresholdGrams,
+    freshnessAlertDays: row.freshnessAlertDays,
+  );
 }
