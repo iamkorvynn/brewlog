@@ -53,12 +53,16 @@ class BrewMethods extends Table {
 @TableIndex(name: 'idx_brews_favourite', columns: {#isFavourite})
 class BrewSessions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get beanId => integer()
-      .nullable()
-      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)();
-  IntColumn get methodId => integer()
-      .nullable()
-      .references(BrewMethods, #id, onDelete: KeyAction.setNull)();
+  IntColumn get beanId => integer().nullable().references(
+    CoffeeBeans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get methodId => integer().nullable().references(
+    BrewMethods,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get brewedAt => dateTime()();
   RealColumn get doseGrams => real()();
   RealColumn get yieldGrams => real()();
@@ -82,18 +86,22 @@ class BrewSessions extends Table {
 class BrewRecipes extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 80)();
-  IntColumn get methodId => integer()
-      .nullable()
-      .references(BrewMethods, #id, onDelete: KeyAction.setNull)();
+  IntColumn get methodId => integer().nullable().references(
+    BrewMethods,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   RealColumn get doseGrams => real()();
   RealColumn get yieldGrams => real()();
   RealColumn get waterTempC => real().nullable()();
   TextColumn get grindSetting => text().nullable()();
   IntColumn get brewTimeSeconds => integer().nullable()();
   TextColumn get notes => text().nullable()();
-  IntColumn get sourceBrewId => integer()
-      .nullable()
-      .references(BrewSessions, #id, onDelete: KeyAction.setNull)();
+  IntColumn get sourceBrewId => integer().nullable().references(
+    BrewSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 }
@@ -126,6 +134,99 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Refractometer TDS reading for a brew, used for extraction-yield math. Starts empty; never seeded.
+class ExtractionReadings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get brewId => integer()
+      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get beanId => integer()
+      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  DateTimeColumn get measuredAt => dateTime()();
+  RealColumn get doseGrams => real()();
+  RealColumn get yieldGrams => real()();
+  RealColumn get tdsPercent => real()();
+  RealColumn get waterTempC => real().nullable()();
+  TextColumn get grindSetting => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// One grinder dial-in observation for a bean/method/equipment combo. Starts empty; never seeded.
+class GrinderSettingLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get beanId => integer()
+      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get methodId => integer()
+      .references(BrewMethods, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get equipmentId => integer()
+      .references(EquipmentItems, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get settingLabel => text().withLength(min: 1, max: 120)()();
+  RealColumn get settingValue => real().nullable()();
+  BoolColumn get dialedIn => boolean().withDefault(const Constant(false))();
+  RealColumn get rating => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Mineral water recipe: grams of each salt per batch volume. Starts empty; never seeded.
+class WaterRecipes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  RealColumn get volumeMl => real().withDefault(const Constant(1000.0))();
+  RealColumn get epsomGrams => real().withDefault(const Constant(0.0))();
+  RealColumn get gypsumGrams => real().withDefault(const Constant(0.0))();
+  RealColumn get bakingSodaGrams => real().withDefault(const Constant(0.0))();
+  RealColumn get calciumChlorideGrams =>
+      real().withDefault(const Constant(0.0))();
+  RealColumn get magnesiumChlorideGrams =>
+      real().withDefault(const Constant(0.0))();
+  RealColumn get potassiumBicarbonateGrams =>
+      real().withDefault(const Constant(0.0))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// One step of a user-built guided brew timer sequence. Starts empty; never seeded.
+class TimerSteps extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get methodId => integer()
+      .references(BrewMethods, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get recipeId => integer()
+      .references(BrewRecipes, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get title => text().withLength(min: 1, max: 120)()();
+  TextColumn get instruction => text().nullable()();
+  IntColumn get durationSeconds => integer()();
+  RealColumn get targetWaterGrams => real().nullable()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Recorded lap split from a guided timer run. Starts empty; never seeded.
+class TimerLaps extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get brewId => integer()
+      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get sessionLabel => text().withLength(min: 1, max: 120)()();
+  TextColumn get stepTitle => text().withLength(min: 1, max: 120)()();
+  IntColumn get splitSeconds => integer()();
+  IntColumn get totalSeconds => integer()();
+  DateTimeColumn get recordedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Local SQLite database powered by Drift with foreign keys enforced.
 @DriftDatabase(
   tables: [
@@ -152,26 +253,26 @@ class BrewLogDatabase extends _$BrewLogDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await into(appSettings).insert(
-            AppSettingsCompanion.insert(id: const Value(1)),
-            mode: InsertMode.insertOrIgnore,
-          );
-        },
-        onUpgrade: (m, from, to) async {
-          // Sequential schema migrations go here.
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON;');
-          if (details.wasCreated) {
-            await into(appSettings).insert(
-              AppSettingsCompanion.insert(id: const Value(1)),
-              mode: InsertMode.insertOrIgnore,
-            );
-          }
-        },
+    onCreate: (m) async {
+      await m.createAll();
+      await into(appSettings).insert(
+        AppSettingsCompanion.insert(id: const Value(1)),
+        mode: InsertMode.insertOrIgnore,
       );
+    },
+    onUpgrade: (m, from, to) async {
+      // Sequential schema migrations go here.
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON;');
+      if (details.wasCreated) {
+        await into(appSettings).insert(
+          AppSettingsCompanion.insert(id: const Value(1)),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    },
+  );
 }
 
 LazyDatabase _openConnection() {
