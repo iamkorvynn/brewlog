@@ -6,9 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'lab_harness.dart';
 
 void main() {
+  late LabHarness harness;
+
+  // Create the harness in setUp (real async zone) like every other Lab
+  // screen test: constructing the Drift-backed controller inside a
+  // testWidgets fake-async body deadlocks harness.refresh().
+  setUp(() => harness = LabHarness());
+  tearDown(() => harness.dispose());
+
   test('FlavourEntry repository CRUD round-trip', () async {
-    final harness = LabHarness();
-    addTearDown(harness.dispose);
     final now = DateTime(2026, 12, 26, 10);
 
     expect(await harness.controller.lab.getAllFlavourEntries(), isEmpty);
@@ -44,8 +50,6 @@ void main() {
   testWidgets('TastingScreen shows empty states when no notes exist', (
     tester,
   ) async {
-    final harness = LabHarness();
-    addTearDown(harness.dispose);
     harness.setTallSurface(tester);
     await harness.refresh(tester);
 
@@ -60,8 +64,6 @@ void main() {
   testWidgets('TastingScreen saves a flavour entry and updates history', (
     tester,
   ) async {
-    final harness = LabHarness();
-    addTearDown(harness.dispose);
     harness.setTallSurface(tester);
     await harness.refresh(tester);
 
@@ -85,8 +87,6 @@ void main() {
   testWidgets('LabHubScreen shows Taste & beans section and live badge', (
     tester,
   ) async {
-    final harness = LabHarness();
-    addTearDown(harness.dispose);
     harness.setTallSurface(tester);
     final now = DateTime(2026, 12, 26, 10);
     await harness.refresh(tester);
