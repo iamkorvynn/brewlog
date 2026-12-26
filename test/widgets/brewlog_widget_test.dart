@@ -19,7 +19,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pumps fixed frames without hanging on repeating animations.
-Future<void> pumpFrames(WidgetTester tester, {int count = 6, int stepMs = 80}) async {
+Future<void> pumpFrames(
+  WidgetTester tester, {
+  int count = 6,
+  int stepMs = 80,
+}) async {
   for (int i = 0; i < count; i++) {
     await tester.pump(Duration(milliseconds: stepMs));
   }
@@ -53,7 +57,9 @@ void main() {
     await pumpFrames(tester, count: 4, stepMs: 80);
   });
 
-  testWidgets('Onboarding 3 steps and Get started persists flag', (tester) async {
+  testWidgets('Onboarding 4 steps and Get started persists flag', (
+    tester,
+  ) async {
     await tester.runAsync(() => controller.refresh());
     await tester.pumpWidget(wrap(const OnboardingScreen()));
     await pumpFrames(tester);
@@ -66,6 +72,10 @@ void main() {
     await tester.tap(find.text('Next'));
     await pumpFrames(tester, count: 6, stepMs: 80);
     expect(find.text('Taste, rate, repeat'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await pumpFrames(tester, count: 6, stepMs: 80);
+    expect(find.text('Enter the Brew Lab'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
 
     await tester.runAsync(() async {
@@ -79,7 +89,9 @@ void main() {
     expect(prefs!.onboardingCompleted, isTrue);
   });
 
-  testWidgets('AppShell starts empty with honest empty-state CTAs', (tester) async {
+  testWidgets('AppShell starts empty with honest empty-state CTAs', (
+    tester,
+  ) async {
     await tester.runAsync(() => controller.refresh());
     await tester.pumpWidget(wrap(const AppShell()));
     await pumpFrames(tester);
@@ -104,54 +116,61 @@ void main() {
     expect(find.text('No stats yet'), findsOneWidget);
   });
 
-  testWidgets('Home dashboard displays live counters, alerts, chart, and recent brews', (tester) async {
-    await tester.runAsync(() async {
-      final methodId = await controller.createMethod(
-        const MethodDraft(name: 'Filter Cone'),
-      );
-      final beanId = await controller.createBean(
-        BeanDraft(
-          name: 'Ethiopia Yirgacheffe',
-          roaster: 'Roast Lab',
-          roastDate: DateTime.now().subtract(const Duration(days: 40)), // stale -> alert
-          roastLevel: RoastLevel.light,
-          bagSizeGrams: 250,
-          remainingGrams: 250,
-        ),
-      );
-      await controller.logBrew(
-        BrewDraft(
-          beanId: beanId,
-          methodId: methodId,
-          brewedAt: DateTime.now(),
-          doseGrams: 18,
-          yieldGrams: 288,
-          rating: 4.5,
-          tastingNotes: 'Jasmine and bergamot',
-          flavourTags: const ['jasmine', 'bergamot'],
-        ),
-      );
-      await controller.refresh();
-    });
+  testWidgets(
+    'Home dashboard displays live counters, alerts, chart, and recent brews',
+    (tester) async {
+      await tester.runAsync(() async {
+        final methodId = await controller.createMethod(
+          const MethodDraft(name: 'Filter Cone'),
+        );
+        final beanId = await controller.createBean(
+          BeanDraft(
+            name: 'Ethiopia Yirgacheffe',
+            roaster: 'Roast Lab',
+            roastDate: DateTime.now().subtract(
+              const Duration(days: 40),
+            ), // stale -> alert
+            roastLevel: RoastLevel.light,
+            bagSizeGrams: 250,
+            remainingGrams: 250,
+          ),
+        );
+        await controller.logBrew(
+          BrewDraft(
+            beanId: beanId,
+            methodId: methodId,
+            brewedAt: DateTime.now(),
+            doseGrams: 18,
+            yieldGrams: 288,
+            rating: 4.5,
+            tastingNotes: 'Jasmine and bergamot',
+            flavourTags: const ['jasmine', 'bergamot'],
+          ),
+        );
+        await controller.refresh();
+      });
 
-    await tester.pumpWidget(wrap(const AppShell()));
-    await pumpFrames(tester, count: 10, stepMs: 100);
+      await tester.pumpWidget(wrap(const AppShell()));
+      await pumpFrames(tester, count: 10, stepMs: 100);
 
-    expect(find.text('BEANS IN STOCK'), findsOneWidget);
-    expect(find.text('BREWS THIS WEEK'), findsOneWidget);
-    expect(find.text('Freshness & stock alerts'), findsOneWidget);
-    expect(find.text('Brews per method'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Recent brews'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await pumpFrames(tester, count: 6, stepMs: 80);
-    expect(find.text('Recent brews'), findsOneWidget);
-    expect(find.text('Filter Cone'), findsWidgets);
-  });
+      expect(find.text('BEANS IN STOCK'), findsOneWidget);
+      expect(find.text('BREWS THIS WEEK'), findsOneWidget);
+      expect(find.text('Freshness & stock alerts'), findsOneWidget);
+      expect(find.text('Brews per method'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Recent brews'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await pumpFrames(tester, count: 6, stepMs: 80);
+      expect(find.text('Recent brews'), findsOneWidget);
+      expect(find.text('Filter Cone'), findsWidgets);
+    },
+  );
 
-  testWidgets('AddEditBeanForm validates empty name and saves valid bean', (tester) async {
+  testWidgets('AddEditBeanForm validates empty name and saves valid bean', (
+    tester,
+  ) async {
     await tester.runAsync(() => controller.refresh());
     await tester.pumpWidget(wrap(const AddEditBeanScreen()));
     await pumpFrames(tester);
@@ -163,21 +182,32 @@ void main() {
     expect(find.text('Bag size is required.'), findsOneWidget);
   });
 
-  testWidgets('AddEditBrewForm computes live ratio and validates required fields', (tester) async {
-    await tester.runAsync(() => controller.refresh());
-    await tester.pumpWidget(wrap(const AddEditBrewScreen()));
-    await pumpFrames(tester);
+  testWidgets(
+    'AddEditBrewForm computes live ratio and validates required fields',
+    (tester) async {
+      await tester.runAsync(() => controller.refresh());
+      await tester.pumpWidget(wrap(const AddEditBrewScreen()));
+      await pumpFrames(tester);
 
-    expect(find.text('Live brew ratio'.toUpperCase()), findsOneWidget);
-    expect(find.text('1:—'), findsOneWidget);
+      expect(find.text('Live brew ratio'.toUpperCase()), findsOneWidget);
+      expect(find.text('1:—'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Dose (g) *'), '18');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Yield (g) *'), '288');
-    await pumpFrames(tester, count: 6, stepMs: 60);
-    expect(find.text('1:16'), findsOneWidget);
-  });
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Dose (g) *'),
+        '18',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Yield (g) *'),
+        '288',
+      );
+      await pumpFrames(tester, count: 6, stepMs: 60);
+      expect(find.text('1:16'), findsOneWidget);
+    },
+  );
 
-  testWidgets('BeanDetailScreen shows freshness ring and brew history', (tester) async {
+  testWidgets('BeanDetailScreen shows freshness ring and brew history', (
+    tester,
+  ) async {
     late int beanId;
     await tester.runAsync(() async {
       beanId = await controller.createBean(
@@ -202,14 +232,20 @@ void main() {
     expect(find.text('232 g'), findsOneWidget);
   });
 
-  testWidgets('BrewDetailScreen shows parameters and flavour tags', (tester) async {
+  testWidgets('BrewDetailScreen shows parameters and flavour tags', (
+    tester,
+  ) async {
     late int brewId;
     await tester.runAsync(() async {
       final methodId = await controller.createMethod(
         const MethodDraft(name: 'Flat Bottom'),
       );
       final beanId = await controller.createBean(
-        const BeanDraft(name: 'Rwanda Bourbon', bagSizeGrams: 250, remainingGrams: 250),
+        const BeanDraft(
+          name: 'Rwanda Bourbon',
+          bagSizeGrams: 250,
+          remainingGrams: 250,
+        ),
       );
       brewId = await controller.logBrew(
         BrewDraft(
@@ -241,46 +277,57 @@ void main() {
     expect(find.text('apple'), findsOneWidget);
   });
 
-  testWidgets('MethodsEquipmentScreen shows suggestion copy when empty and renders created items', (tester) async {
-    await tester.runAsync(() => controller.refresh());
-    await tester.pumpWidget(wrap(const MethodsEquipmentScreen()));
-    await pumpFrames(tester);
+  testWidgets(
+    'MethodsEquipmentScreen shows suggestion copy when empty and renders created items',
+    (tester) async {
+      await tester.runAsync(() => controller.refresh());
+      await tester.pumpWidget(wrap(const MethodsEquipmentScreen()));
+      await pumpFrames(tester);
 
-    expect(find.text('No brew methods yet'), findsOneWidget);
-    expect(find.textContaining('espresso, pour over'), findsOneWidget);
+      expect(find.text('No brew methods yet'), findsOneWidget);
+      expect(find.textContaining('espresso, pour over'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Equipment'));
-    await pumpFrames(tester);
-    expect(find.text('No equipment added'), findsOneWidget);
+      await tester.tap(find.textContaining('Equipment'));
+      await pumpFrames(tester);
+      expect(find.text('No equipment added'), findsOneWidget);
 
-    await tester.runAsync(() async {
-      await controller.createMethod(const MethodDraft(name: 'My Dripper'));
-      await controller.createEquipment(
-        const EquipmentDraft(name: 'Hand Mill', type: EquipmentType.grinder),
-      );
-      await controller.refresh();
-    });
-    await pumpFrames(tester);
+      await tester.runAsync(() async {
+        await controller.createMethod(const MethodDraft(name: 'My Dripper'));
+        await controller.createEquipment(
+          const EquipmentDraft(name: 'Hand Mill', type: EquipmentType.grinder),
+        );
+        await controller.refresh();
+      });
+      await pumpFrames(tester);
 
-    expect(find.text('Hand Mill'), findsOneWidget);
-    await tester.tap(find.text('Methods (1)'));
-    await pumpFrames(tester);
-    expect(find.text('My Dripper'), findsOneWidget);
-  });
+      expect(find.text('Hand Mill'), findsOneWidget);
+      await tester.tap(find.text('Methods (1)'));
+      await pumpFrames(tester);
+      expect(find.text('My Dripper'), findsOneWidget);
+    },
+  );
 
-  testWidgets('SettingsScreen persists theme, unit, and notification toggles', (tester) async {
+  testWidgets('SettingsScreen persists theme, unit, and notification toggles', (
+    tester,
+  ) async {
     await tester.runAsync(() => controller.refresh());
     await tester.pumpWidget(wrap(const SettingsScreen()));
     await pumpFrames(tester);
 
     await tester.tap(find.text('Dark'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await pumpFrames(tester, count: 3, stepMs: 60);
     await tester.tap(find.text('oz'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await pumpFrames(tester, count: 3, stepMs: 60);
     await tester.tap(find.text('°F'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await pumpFrames(tester, count: 3, stepMs: 60);
 
     final prefs = await tester.runAsync(() => repo.getPreferences());
@@ -289,10 +336,14 @@ void main() {
     expect(prefs.tempUnit, TempUnit.fahrenheit);
   });
 
-  testWidgets('LicencesScreen loads bundled OFL and MIT licence titles', (tester) async {
+  testWidgets('LicencesScreen loads bundled OFL and MIT licence titles', (
+    tester,
+  ) async {
     await tester.runAsync(() => controller.refresh());
     await tester.pumpWidget(wrap(const LicencesScreen()));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await pumpFrames(tester);
 
     expect(find.text('BrewLog v1.0.0+1'), findsOneWidget);
