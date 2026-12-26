@@ -58,3 +58,16 @@ Toolchain: Flutter 3.50.4 / Dart 3.14.4 (`source ~/workspace/toolchains/env.sh`,
 2. Wrapped `ListTile`/`SwitchListTile`/`ExpansionTile` card containers in `Material(type: MaterialType.transparency, clipBehavior: Clip.antiAlias)` in `lib/screens/settings_screen.dart` and `lib/screens/licences_screen.dart` so Material 3 ink splashes render without framework assertions.
 3. Added `_prefsWriteVersion` guard in `lib/state/brewlog_controller.dart` so rapid consecutive preference updates (e.g., Dark + oz + °F) cannot be overwritten by a stale in-flight Drift stream emission.
 4. Fixed two widget test selectors (`scrollUntilVisible` for off-screen "Recent brews" heading, exact `'Methods (1)'` tab finder).
+
+## Lab expansion build (2026-12-26, same-day)
+
+- Schema v2: 15 Lab tables + digest/low-stock preference columns,
+  in-place migration from v1, Drift codegen regenerated.
+- 15 Lab modules built in staged conventional commits (domain logic,
+  screen, hub integration, tests, docs per module), partly via
+  Antigravity CLI (grinder, water, tasting) and partly coordinator-coded
+  (foundation, extraction, timer, storage, forecast, cost, versions,
+  maintenance, wishlist, digest, export/backup, deep stats, library,
+  accessibility), plus bean/brew/home/stats/settings integrations.
+- Final verified numbers (commits, tests, analyze, APK) are recorded in
+  RELEASE_NOTES.md at ship time.
