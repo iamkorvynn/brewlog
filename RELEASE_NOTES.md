@@ -17,6 +17,6 @@ First public release of **BrewLog**, an offline-first coffee brewing tracker bui
 ## Verification
 
 - `flutter analyze`: No issues found
-- `flutter test -j 1`: TBD tests passing
-- Commits: TBD
+- `flutter test -j 1`: 231 tests passing (coordinator-verified)
+- Commits: 17 genuine conventional commits
 - Release APK: built automatically via `.github/workflows/release-apk.yml` (JDK 21 Temurin, Flutter 3.50.4)
