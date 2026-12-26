@@ -35,6 +35,7 @@ void main() {
   testWidgets('extraction screen shows empty history and live EY', (
     tester,
   ) async {
+    harness.setTallSurface(tester);
     await harness.refresh(tester);
     await tester.pumpWidget(harness.wrap(const ExtractionScreen()));
     await pumpLabFrames(tester);
@@ -49,6 +50,7 @@ void main() {
   });
 
   testWidgets('saving a reading adds it to history', (tester) async {
+    harness.setTallSurface(tester);
     await harness.refresh(tester);
     await tester.pumpWidget(harness.wrap(const ExtractionScreen()));
     await pumpLabFrames(tester);

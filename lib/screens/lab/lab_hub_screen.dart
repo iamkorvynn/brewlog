@@ -4,7 +4,6 @@ import '../../state/brewlog_controller.dart';
 import '../../theme/brew_colors.dart';
 import '../../theme/brew_theme.dart';
 import '../../widgets/animated_primitives.dart';
-import '../../widgets/lab/lab_components.dart';
 import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
 

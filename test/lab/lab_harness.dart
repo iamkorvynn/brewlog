@@ -20,6 +20,13 @@ class LabHarness {
 
   Widget wrap(Widget home) => BrewLogApp(controller: controller, home: home);
 
+  /// Tall surface so full lab forms build without lazy-list scrolling.
+  void setTallSurface(WidgetTester tester) {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+  }
+
   Future<void> refresh(WidgetTester tester) =>
       tester.runAsync(() => controller.refresh());
 
