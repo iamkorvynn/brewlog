@@ -10,6 +10,7 @@ import '../widgets/brew_components.dart';
 import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_brew_screen.dart';
+import 'lab/deep_stats_screen.dart';
 
 /// Analytics screen featuring animated brews-per-method bars, rating
 /// comparisons by method and bean, weekly/monthly consumption chart, streaks,
@@ -33,12 +34,22 @@ class _StatsScreenState extends State<StatsScreen> {
 
     if (stats.totalBrews == 0) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Stats')),
+        appBar: AppBar(
+          title: const Text('Stats'),
+          actions: [
+            IconButton(
+              tooltip: 'Deep stats correlations',
+              icon: const PhosphorIcon(PhosphorIconsRegular.chartLineUp),
+              onPressed: () => Navigator.of(context).push(
+                BrewPageRoute<void>(builder: (_) => const DeepStatsScreen()),
+              ),
+            ),
+          ],
+        ),
         body: EmptyStateView(
           illustration: BrewIllustrationKind.stats,
           title: 'No stats yet',
-          message:
-              'Log a few brews to unlock consumption trends, brew streaks, and method rating comparisons.',
+          message: 'Log a few brews to unlock consumption trends, brew streaks, and method rating comparisons.',
           actionLabel: 'Log your first brew',
           onAction: () => Navigator.of(context).push(
             BrewPageRoute<void>(
@@ -52,24 +63,36 @@ class _StatsScreenState extends State<StatsScreen> {
 
     final methodRatingEntries = stats.methodStats
         .where((m) => m.avgRating != null)
-        .map((m) => (
-              label: m.methodName,
-              avgRating: m.avgRating!,
-              count: m.brewCount,
-            ))
+        .map(
+          (m) => (
+            label: m.methodName,
+            avgRating: m.avgRating!,
+            count: m.brewCount,
+          ),
+        )
         .toList();
 
     final beanRatingEntries = stats.beanStats
         .where((b) => b.avgRating != null)
-        .map((b) => (
-              label: b.beanName,
-              avgRating: b.avgRating!,
-              count: b.brewCount,
-            ))
+        .map(
+          (b) =>
+              (label: b.beanName, avgRating: b.avgRating!, count: b.brewCount),
+        )
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Stats')),
+      appBar: AppBar(
+        title: const Text('Stats'),
+        actions: [
+          IconButton(
+            tooltip: 'Deep stats correlations',
+            icon: const PhosphorIcon(PhosphorIconsRegular.chartLineUp),
+            onPressed: () => Navigator.of(context).push(
+              BrewPageRoute<void>(builder: (_) => const DeepStatsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           BrewTheme.screenPadding,
@@ -98,8 +121,7 @@ class _StatsScreenState extends State<StatsScreen> {
                   child: StatTile(
                     label: 'Total brews',
                     icon: PhosphorIconsDuotone.trophy,
-                    accentColor:
-                        isDark ? BrewColors.darkSage : BrewColors.sage,
+                    accentColor: isDark ? BrewColors.darkSage : BrewColors.sage,
                     valueWidget: AnimatedCounter(
                       value: stats.totalBrews,
                       style: Theme.of(context).textTheme.displayMedium,
@@ -158,9 +180,7 @@ class _StatsScreenState extends State<StatsScreen> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
-                      child: SectionHeader(title: 'Consumption'),
-                    ),
+                    const Expanded(child: SectionHeader(title: 'Consumption')),
                     SegmentedButton<bool>(
                       showSelectedIcon: false,
                       segments: const [
@@ -255,9 +275,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: stats.topTags.map((t) {
-                      return Chip(
-                        label: Text('${t.tag} · ${t.count}'),
-                      );
+                      return Chip(label: Text('${t.tag} · ${t.count}'));
                     }).toList(),
                   ),
                 ],
