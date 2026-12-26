@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/brewlog_repository.dart';
 import '../data/lab_repository.dart';
 import '../domain/logic/backup_serializer.dart';
+import '../domain/logic/full_backup.dart';
 import '../domain/logic/stats_calculator.dart';
 import '../domain/models/app_preferences.dart';
 import '../domain/models/brew_records.dart';
@@ -698,6 +699,107 @@ class BrewLogController extends ChangeNotifier {
     await repository.importBackup(payload);
     await refresh();
     return payload;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Full backup (core + lab) and snapshots
+  // ---------------------------------------------------------------------------
+
+  Future<String> exportFullJson() async {
+    final core = await repository.exportJson();
+    return FullBackup.encode(
+      corePayloadJson: core,
+      labTables: FullBackup.labTablesFrom(
+        extractionReadings: _extractionReadings,
+        grinderSettingLogs: _grinderSettingLogs,
+        waterRecipes: _waterRecipes,
+        timerSteps: _timerSteps,
+        timerLaps: _timerLaps,
+        flavourEntries: _flavourEntries,
+        storageEvents: _storageEvents,
+        maintenanceTasks: _maintenanceTasks,
+        wishlistItems: _wishlistItems,
+        roasterEntries: _roasterEntries,
+        recipeVersions: _recipeVersions,
+        experimentNotes: _experimentNotes,
+        savedFilters: _savedFilters,
+        brewPhotos: _brewPhotos,
+      ),
+    );
+  }
+
+  /// Restores a full backup: core payload first (validates + replaces),
+  /// then lab tables with ids preserved. Snapshots are kept.
+  Future<void> importFullJson(String rawJson) async {
+    final decoded = FullBackup.decode(rawJson);
+    await importJson(decoded.corePayloadJson);
+    final tables = decoded.labTables;
+    List<T> rows<T>(String key, T Function(Map<String, Object?>) fromJson) => [
+      for (final row in tables[key] ?? const []) fromJson(row),
+    ];
+    await lab.clearLabTables();
+    await lab.restoreExtractionReadings(
+      rows('extractionReadings', ExtractionReading.fromJson),
+    );
+    await lab.restoreGrinderSettingLogs(
+      rows('grinderSettingLogs', GrinderSettingLog.fromJson),
+    );
+    await lab.restoreWaterRecipes(rows('waterRecipes', WaterRecipe.fromJson));
+    await lab.restoreTimerSteps(rows('timerSteps', TimerStep.fromJson));
+    await lab.restoreTimerLaps(rows('timerLaps', TimerLap.fromJson));
+    await lab.restoreFlavourEntries(
+      rows('flavourEntries', FlavourEntry.fromJson),
+    );
+    await lab.restoreStorageEvents(
+      rows('storageEvents', StorageEvent.fromJson),
+    );
+    await lab.restoreMaintenanceTasks(
+      rows('maintenanceTasks', MaintenanceTask.fromJson),
+    );
+    await lab.restoreWishlistItems(
+      rows('wishlistItems', WishlistItem.fromJson),
+    );
+    await lab.restoreRoasterEntries(
+      rows('roasterEntries', RoasterEntry.fromJson),
+    );
+    await lab.restoreRecipeVersions(
+      rows('recipeVersions', RecipeVersion.fromJson),
+    );
+    await lab.restoreExperimentNotes(
+      rows('experimentNotes', ExperimentNote.fromJson),
+    );
+    await lab.restoreSavedFilters(rows('savedFilters', SavedFilter.fromJson));
+    await lab.restoreBrewPhotos(rows('brewPhotos', BrewPhoto.fromJson));
+    await refresh();
+  }
+
+  /// Saves a checksummed in-app snapshot of the full backup.
+  Future<int> createBackupSnapshot(String label) async {
+    final payload = await exportFullJson();
+    final now = DateTime.now();
+    return addBackupSnapshot(
+      BackupSnapshot(
+        id: 0,
+        label: label.trim().isEmpty
+            ? 'Snapshot ${now.toIso8601String()}'
+            : label.trim(),
+        schemaVersion: FullBackup.exportVersion,
+        payloadJson: payload,
+        checksum: FullBackup.checksum(payload),
+        sizeBytes: payload.length,
+        createdAt: now,
+      ),
+    );
+  }
+
+  /// Restores a snapshot after verifying its checksum.
+  Future<void> restoreBackupSnapshot(BackupSnapshot snapshot) async {
+    if (!FullBackup.verifyChecksum(snapshot.payloadJson, snapshot.checksum)) {
+      throw const FormatException(
+        'Snapshot checksum mismatch — refusing to restore corrupt data.',
+      );
+    }
+    await importFullJson(snapshot.payloadJson);
   }
 
   Future<void> clearAllData() async {
