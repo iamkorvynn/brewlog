@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/brew_records.dart';
 import '../models/lab_records.dart';
 
@@ -84,24 +86,7 @@ abstract final class StorageTracker {
   /// half-life over effective age). 1 = just roasted.
   static double degassingRemaining(double effectiveAgeDays) {
     if (effectiveAgeDays <= 0) return 1;
-    // exp(-ln2 * age / 3)
-    var value = 1.0;
-    var remaining = effectiveAgeDays;
-    // Avoid dart:math dependency cycles in tests: use pow via loop-free exp.
-    value = _exp(-0.23104906018664842 * remaining);
-    return value.clamp(0.0, 1.0);
-  }
-
-  static double _exp(double x) {
-    // Taylor series is inaccurate for large |x|; clamp domain first.
-    if (x < -20) return 0;
-    var term = 1.0;
-    var sum = 1.0;
-    for (var i = 1; i <= 24; i++) {
-      term *= x / i;
-      sum += term;
-    }
-    return sum;
+    return math.exp(-math.ln2 * effectiveAgeDays / 3).clamp(0.0, 1.0);
   }
 
   /// Days until peak window starts (effective age 4) / ends (21).
