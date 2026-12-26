@@ -15,6 +15,7 @@ import 'forecast_screen.dart';
 import 'cost_screen.dart';
 import 'recipe_versions_screen.dart';
 import 'maintenance_screen.dart';
+import 'wishlist_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -112,6 +113,15 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.storageEvents.isEmpty
               ? null
               : '${controller.storageEvents.length} events',
+        ),
+        LabModuleEntry(
+          title: 'Wishlist & roasters',
+          subtitle: 'Cafés, beans, gear, roaster directory',
+          icon: PhosphorIconsRegular.heart,
+          builder: (_) => const WishlistScreen(),
+          badge: controller.wishlistItems.isEmpty
+              ? null
+              : '${controller.wishlistItems.length} wishes',
         ),
       ],
       'Plan & care': [
