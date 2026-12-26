@@ -271,4 +271,254 @@ class LabRepository {
     recordedAt: row.recordedAt,
     createdAt: row.createdAt,
   );
+
+  // --- FlavourEntry ---
+  Future<List<lab.FlavourEntry>> getAllFlavourEntrys() async {
+    final rows = await (database.select(
+      database.flavourEntries,
+    )..orderBy([(t) => OrderingTerm.desc(t.tastedAt)])).get();
+    return rows.map(_mapFlavourEntry).toList(growable: false);
+  }
+
+  Future<int> addFlavourEntry(lab.FlavourEntry record) => database
+      .into(database.flavourEntries)
+      .insert(_companionFlavourEntry(record));
+
+  Future<void> updateFlavourEntry(lab.FlavourEntry record) async {
+    await (database.update(database.flavourEntries)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionFlavourEntry(record));
+  }
+
+  Future<void> deleteFlavourEntry(int id) async {
+    await (database.delete(
+      database.flavourEntries,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.FlavourEntriesCompanion _companionFlavourEntry(lab.FlavourEntry record) =>
+      db.FlavourEntriesCompanion(
+        brewId: Value(record.brewId),
+        beanId: Value(record.beanId),
+        category: Value(record.category),
+        descriptor: Value(record.descriptor),
+        intensity: Value(record.intensity),
+        notes: Value(record.notes),
+        tastedAt: Value(record.tastedAt),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.FlavourEntry _mapFlavourEntry(db.FlavourEntry row) => lab.FlavourEntry(
+    id: row.id,
+    brewId: row.brewId,
+    beanId: row.beanId,
+    category: row.category,
+    descriptor: row.descriptor,
+    intensity: row.intensity,
+    notes: row.notes,
+    tastedAt: row.tastedAt,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  // --- StorageEvent ---
+  Future<List<lab.StorageEvent>> getAllStorageEvents() async {
+    final rows = await (database.select(
+      database.storageEvents,
+    )..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])).get();
+    return rows.map(_mapStorageEvent).toList(growable: false);
+  }
+
+  Future<int> addStorageEvent(lab.StorageEvent record) => database
+      .into(database.storageEvents)
+      .insert(_companionStorageEvent(record));
+
+  Future<void> updateStorageEvent(lab.StorageEvent record) async {
+    await (database.update(database.storageEvents)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionStorageEvent(record));
+  }
+
+  Future<void> deleteStorageEvent(int id) async {
+    await (database.delete(
+      database.storageEvents,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.StorageEventsCompanion _companionStorageEvent(lab.StorageEvent record) =>
+      db.StorageEventsCompanion(
+        beanId: Value(record.beanId),
+        eventType: Value(record.eventType),
+        occurredAt: Value(record.occurredAt),
+        grams: Value(record.grams),
+        notes: Value(record.notes),
+        createdAt: Value(record.createdAt),
+      );
+
+  lab.StorageEvent _mapStorageEvent(db.StorageEvent row) => lab.StorageEvent(
+    id: row.id,
+    beanId: row.beanId,
+    eventType: row.eventType,
+    occurredAt: row.occurredAt,
+    grams: row.grams,
+    notes: row.notes,
+    createdAt: row.createdAt,
+  );
+
+  // --- MaintenanceTask ---
+  Future<List<lab.MaintenanceTask>> getAllMaintenanceTasks() async {
+    final rows = await (database.select(
+      database.maintenanceTasks,
+    )..orderBy([(t) => OrderingTerm.asc(t.nextDueAt)])).get();
+    return rows.map(_mapMaintenanceTask).toList(growable: false);
+  }
+
+  Future<int> addMaintenanceTask(lab.MaintenanceTask record) => database
+      .into(database.maintenanceTasks)
+      .insert(_companionMaintenanceTask(record));
+
+  Future<void> updateMaintenanceTask(lab.MaintenanceTask record) async {
+    await (database.update(database.maintenanceTasks)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionMaintenanceTask(record));
+  }
+
+  Future<void> deleteMaintenanceTask(int id) async {
+    await (database.delete(
+      database.maintenanceTasks,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.MaintenanceTasksCompanion _companionMaintenanceTask(
+    lab.MaintenanceTask record,
+  ) => db.MaintenanceTasksCompanion(
+    equipmentId: Value(record.equipmentId),
+    title: Value(record.title),
+    taskType: Value(record.taskType),
+    intervalDays: Value(record.intervalDays),
+    lastDoneAt: Value(record.lastDoneAt),
+    nextDueAt: Value(record.nextDueAt),
+    completionCount: Value(record.completionCount),
+    notes: Value(record.notes),
+    isActive: Value(record.isActive),
+    createdAt: Value(record.createdAt),
+    updatedAt: Value(record.updatedAt),
+  );
+
+  lab.MaintenanceTask _mapMaintenanceTask(db.MaintenanceTask row) =>
+      lab.MaintenanceTask(
+        id: row.id,
+        equipmentId: row.equipmentId,
+        title: row.title,
+        taskType: row.taskType,
+        intervalDays: row.intervalDays,
+        lastDoneAt: row.lastDoneAt,
+        nextDueAt: row.nextDueAt,
+        completionCount: row.completionCount,
+        notes: row.notes,
+        isActive: row.isActive,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  // --- WishlistItem ---
+  Future<List<lab.WishlistItem>> getAllWishlistItems() async {
+    final rows = await (database.select(
+      database.wishlistItems,
+    )..orderBy([(t) => OrderingTerm.desc(t.priority)])).get();
+    return rows.map(_mapWishlistItem).toList(growable: false);
+  }
+
+  Future<int> addWishlistItem(lab.WishlistItem record) => database
+      .into(database.wishlistItems)
+      .insert(_companionWishlistItem(record));
+
+  Future<void> updateWishlistItem(lab.WishlistItem record) async {
+    await (database.update(database.wishlistItems)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionWishlistItem(record));
+  }
+
+  Future<void> deleteWishlistItem(int id) async {
+    await (database.delete(
+      database.wishlistItems,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.WishlistItemsCompanion _companionWishlistItem(lab.WishlistItem record) =>
+      db.WishlistItemsCompanion(
+        name: Value(record.name),
+        kind: Value(record.kind),
+        roaster: Value(record.roaster),
+        location: Value(record.location),
+        priority: Value(record.priority),
+        estimatedPrice: Value(record.estimatedPrice),
+        notes: Value(record.notes),
+        isDone: Value(record.isDone),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.WishlistItem _mapWishlistItem(db.WishlistItem row) => lab.WishlistItem(
+    id: row.id,
+    name: row.name,
+    kind: row.kind,
+    roaster: row.roaster,
+    location: row.location,
+    priority: row.priority,
+    estimatedPrice: row.estimatedPrice,
+    notes: row.notes,
+    isDone: row.isDone,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  // --- RoasterEntry ---
+  Future<List<lab.RoasterEntry>> getAllRoasterEntrys() async {
+    final rows = await (database.select(
+      database.roasterEntries,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
+    return rows.map(_mapRoasterEntry).toList(growable: false);
+  }
+
+  Future<int> addRoasterEntry(lab.RoasterEntry record) => database
+      .into(database.roasterEntries)
+      .insert(_companionRoasterEntry(record));
+
+  Future<void> updateRoasterEntry(lab.RoasterEntry record) async {
+    await (database.update(database.roasterEntries)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionRoasterEntry(record));
+  }
+
+  Future<void> deleteRoasterEntry(int id) async {
+    await (database.delete(
+      database.roasterEntries,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.RoasterEntriesCompanion _companionRoasterEntry(lab.RoasterEntry record) =>
+      db.RoasterEntriesCompanion(
+        name: Value(record.name),
+        location: Value(record.location),
+        website: Value(record.website),
+        rating: Value(record.rating),
+        notes: Value(record.notes),
+        visited: Value(record.visited),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.RoasterEntry _mapRoasterEntry(db.RoasterEntry row) => lab.RoasterEntry(
+    id: row.id,
+    name: row.name,
+    location: row.location,
+    website: row.website,
+    rating: row.rating,
+    notes: row.notes,
+    visited: row.visited,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
 }
