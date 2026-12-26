@@ -860,3 +860,424 @@ class RoasterEntry {
     );
   }
 }
+
+/// Immutable snapshot of a recipe at a version number.
+class RecipeVersion {
+  const RecipeVersion({
+    required this.id,
+    required this.recipeId,
+    required this.versionNumber,
+    required this.doseGrams,
+    required this.yieldGrams,
+    this.waterTempC,
+    this.grindSetting,
+    this.brewTimeSeconds,
+    this.changeSummary,
+    this.notes,
+    required this.createdAt,
+  });
+
+  final int id;
+  final int recipeId;
+  final int versionNumber;
+  final double doseGrams;
+  final double yieldGrams;
+  final double? waterTempC;
+  final String? grindSetting;
+  final int? brewTimeSeconds;
+  final String? changeSummary;
+  final String? notes;
+  final DateTime createdAt;
+
+  RecipeVersion copyWith({
+    int? id,
+    int? recipeId,
+    int? versionNumber,
+    double? doseGrams,
+    double? yieldGrams,
+    Object? waterTempC = labSentinel,
+    Object? grindSetting = labSentinel,
+    Object? brewTimeSeconds = labSentinel,
+    Object? changeSummary = labSentinel,
+    Object? notes = labSentinel,
+    DateTime? createdAt,
+  }) {
+    return RecipeVersion(
+      id: id ?? this.id,
+      recipeId: recipeId ?? this.recipeId,
+      versionNumber: versionNumber ?? this.versionNumber,
+      doseGrams: doseGrams ?? this.doseGrams,
+      yieldGrams: yieldGrams ?? this.yieldGrams,
+      waterTempC: waterTempC == labSentinel
+          ? this.waterTempC
+          : waterTempC as double?,
+      grindSetting: grindSetting == labSentinel
+          ? this.grindSetting
+          : grindSetting as String?,
+      brewTimeSeconds: brewTimeSeconds == labSentinel
+          ? this.brewTimeSeconds
+          : brewTimeSeconds as int?,
+      changeSummary: changeSummary == labSentinel
+          ? this.changeSummary
+          : changeSummary as String?,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'recipeId': recipeId,
+    'versionNumber': versionNumber,
+    'doseGrams': doseGrams,
+    'yieldGrams': yieldGrams,
+    'waterTempC': waterTempC,
+    'grindSetting': grindSetting,
+    'brewTimeSeconds': brewTimeSeconds,
+    'changeSummary': changeSummary,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory RecipeVersion.fromJson(Map<String, Object?> json) {
+    return RecipeVersion(
+      id: json['id']! as int,
+      recipeId: json['recipeId']! as int,
+      versionNumber: json['versionNumber']! as int,
+      doseGrams: (json['doseGrams']! as num).toDouble(),
+      yieldGrams: (json['yieldGrams']! as num).toDouble(),
+      waterTempC: (json['waterTempC'] as num?)?.toDouble(),
+      grindSetting: json['grindSetting'] as String?,
+      brewTimeSeconds: json['brewTimeSeconds'] as int?,
+      changeSummary: json['changeSummary'] as String?,
+      notes: json['notes'] as String?,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+    );
+  }
+}
+
+/// A/B brewing experiment with hypothesis and verdict.
+class ExperimentNote {
+  const ExperimentNote({
+    required this.id,
+    required this.name,
+    this.recipeId,
+    required this.variable,
+    this.hypothesis,
+    required this.variantA,
+    required this.variantB,
+    this.resultNotes,
+    this.winner,
+    this.ratingA,
+    this.ratingB,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String name;
+  final int? recipeId;
+  final String variable;
+  final String? hypothesis;
+  final String variantA;
+  final String variantB;
+  final String? resultNotes;
+  final String? winner;
+  final double? ratingA;
+  final double? ratingB;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  ExperimentNote copyWith({
+    int? id,
+    String? name,
+    Object? recipeId = labSentinel,
+    String? variable,
+    Object? hypothesis = labSentinel,
+    String? variantA,
+    String? variantB,
+    Object? resultNotes = labSentinel,
+    Object? winner = labSentinel,
+    Object? ratingA = labSentinel,
+    Object? ratingB = labSentinel,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return ExperimentNote(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      recipeId: recipeId == labSentinel ? this.recipeId : recipeId as int?,
+      variable: variable ?? this.variable,
+      hypothesis: hypothesis == labSentinel
+          ? this.hypothesis
+          : hypothesis as String?,
+      variantA: variantA ?? this.variantA,
+      variantB: variantB ?? this.variantB,
+      resultNotes: resultNotes == labSentinel
+          ? this.resultNotes
+          : resultNotes as String?,
+      winner: winner == labSentinel ? this.winner : winner as String?,
+      ratingA: ratingA == labSentinel ? this.ratingA : ratingA as double?,
+      ratingB: ratingB == labSentinel ? this.ratingB : ratingB as double?,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'recipeId': recipeId,
+    'variable': variable,
+    'hypothesis': hypothesis,
+    'variantA': variantA,
+    'variantB': variantB,
+    'resultNotes': resultNotes,
+    'winner': winner,
+    'ratingA': ratingA,
+    'ratingB': ratingB,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory ExperimentNote.fromJson(Map<String, Object?> json) {
+    return ExperimentNote(
+      id: json['id']! as int,
+      name: json['name']! as String,
+      recipeId: json['recipeId'] as int?,
+      variable: json['variable']! as String,
+      hypothesis: json['hypothesis'] as String?,
+      variantA: json['variantA']! as String,
+      variantB: json['variantB']! as String,
+      resultNotes: json['resultNotes'] as String?,
+      winner: json['winner'] as String?,
+      ratingA: (json['ratingA'] as num?)?.toDouble(),
+      ratingB: (json['ratingB'] as num?)?.toDouble(),
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
+
+/// Named, reusable beans/brews filter preset.
+class SavedFilter {
+  const SavedFilter({
+    required this.id,
+    required this.name,
+    this.scope = 'brews',
+    this.queryText,
+    this.minRating,
+    this.favouritesOnly = false,
+    this.roastLevel,
+    this.freshness,
+    this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String name;
+  final String scope;
+  final String? queryText;
+  final double? minRating;
+  final bool favouritesOnly;
+  final String? roastLevel;
+  final String? freshness;
+  final String? sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  SavedFilter copyWith({
+    int? id,
+    String? name,
+    String? scope,
+    Object? queryText = labSentinel,
+    Object? minRating = labSentinel,
+    bool? favouritesOnly,
+    Object? roastLevel = labSentinel,
+    Object? freshness = labSentinel,
+    Object? sortOrder = labSentinel,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return SavedFilter(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      scope: scope ?? this.scope,
+      queryText: queryText == labSentinel
+          ? this.queryText
+          : queryText as String?,
+      minRating: minRating == labSentinel
+          ? this.minRating
+          : minRating as double?,
+      favouritesOnly: favouritesOnly ?? this.favouritesOnly,
+      roastLevel: roastLevel == labSentinel
+          ? this.roastLevel
+          : roastLevel as String?,
+      freshness: freshness == labSentinel
+          ? this.freshness
+          : freshness as String?,
+      sortOrder: sortOrder == labSentinel
+          ? this.sortOrder
+          : sortOrder as String?,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'scope': scope,
+    'queryText': queryText,
+    'minRating': minRating,
+    'favouritesOnly': favouritesOnly,
+    'roastLevel': roastLevel,
+    'freshness': freshness,
+    'sortOrder': sortOrder,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory SavedFilter.fromJson(Map<String, Object?> json) {
+    return SavedFilter(
+      id: json['id']! as int,
+      name: json['name']! as String,
+      scope: json['scope'] as String? ?? 'brews',
+      queryText: json['queryText'] as String?,
+      minRating: (json['minRating'] as num?)?.toDouble(),
+      favouritesOnly: json['favouritesOnly'] as bool? ?? false,
+      roastLevel: json['roastLevel'] as String?,
+      freshness: json['freshness'] as String?,
+      sortOrder: json['sortOrder'] as String?,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
+
+/// Photo attached to a brew or bean for the photo timeline.
+class BrewPhoto {
+  const BrewPhoto({
+    required this.id,
+    this.brewId,
+    this.beanId,
+    required this.photoPath,
+    this.caption,
+    required this.takenAt,
+    required this.createdAt,
+  });
+
+  final int id;
+  final int? brewId;
+  final int? beanId;
+  final String photoPath;
+  final String? caption;
+  final DateTime takenAt;
+  final DateTime createdAt;
+
+  BrewPhoto copyWith({
+    int? id,
+    Object? brewId = labSentinel,
+    Object? beanId = labSentinel,
+    String? photoPath,
+    Object? caption = labSentinel,
+    DateTime? takenAt,
+    DateTime? createdAt,
+  }) {
+    return BrewPhoto(
+      id: id ?? this.id,
+      brewId: brewId == labSentinel ? this.brewId : brewId as int?,
+      beanId: beanId == labSentinel ? this.beanId : beanId as int?,
+      photoPath: photoPath ?? this.photoPath,
+      caption: caption == labSentinel ? this.caption : caption as String?,
+      takenAt: takenAt ?? this.takenAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'brewId': brewId,
+    'beanId': beanId,
+    'photoPath': photoPath,
+    'caption': caption,
+    'takenAt': takenAt.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory BrewPhoto.fromJson(Map<String, Object?> json) {
+    return BrewPhoto(
+      id: json['id']! as int,
+      brewId: json['brewId'] as int?,
+      beanId: json['beanId'] as int?,
+      photoPath: json['photoPath']! as String,
+      caption: json['caption'] as String?,
+      takenAt: DateTime.parse(json['takenAt']! as String),
+      createdAt: DateTime.parse(json['createdAt']! as String),
+    );
+  }
+}
+
+/// Versioned, checksummed in-app backup payload snapshot.
+class BackupSnapshot {
+  const BackupSnapshot({
+    required this.id,
+    required this.label,
+    required this.schemaVersion,
+    required this.payloadJson,
+    required this.checksum,
+    required this.sizeBytes,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String label;
+  final int schemaVersion;
+  final String payloadJson;
+  final String checksum;
+  final int sizeBytes;
+  final DateTime createdAt;
+
+  BackupSnapshot copyWith({
+    int? id,
+    String? label,
+    int? schemaVersion,
+    String? payloadJson,
+    String? checksum,
+    int? sizeBytes,
+    DateTime? createdAt,
+  }) {
+    return BackupSnapshot(
+      id: id ?? this.id,
+      label: label ?? this.label,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      payloadJson: payloadJson ?? this.payloadJson,
+      checksum: checksum ?? this.checksum,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'label': label,
+    'schemaVersion': schemaVersion,
+    'payloadJson': payloadJson,
+    'checksum': checksum,
+    'sizeBytes': sizeBytes,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory BackupSnapshot.fromJson(Map<String, Object?> json) {
+    return BackupSnapshot(
+      id: json['id']! as int,
+      label: json['label']! as String,
+      schemaVersion: json['schemaVersion']! as int,
+      payloadJson: json['payloadJson']! as String,
+      checksum: json['checksum']! as String,
+      sizeBytes: json['sizeBytes']! as int,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+    );
+  }
+}
