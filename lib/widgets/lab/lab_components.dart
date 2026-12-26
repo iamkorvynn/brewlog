@@ -379,3 +379,79 @@ String labDateLabel(DateTime date) {
   ];
   return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
+
+/// Loading state for lab surfaces while slices load from SQLite.
+class LabLoadingState extends StatelessWidget {
+  const LabLoadingState({super.key, this.message = 'Loading your lab…'});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: message,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
+        child: Column(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(message, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Error state with a retry action — text first, never colour alone.
+class LabErrorState extends StatelessWidget {
+  const LabErrorState({
+    super.key,
+    required this.title,
+    required this.message,
+    this.onRetry,
+  });
+
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return FadeSlideEntrance(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
+        child: Column(
+          children: [
+            PhosphorIcon(
+              PhosphorIconsRegular.warningCircle,
+              size: 36,
+              color: isDark ? BrewColors.darkBerry : BrewColors.berry,
+            ),
+            const SizedBox(height: 12),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: onRetry,
+                icon: const PhosphorIcon(
+                  PhosphorIconsRegular.arrowCounterClockwise,
+                  size: 18,
+                ),
+                label: const Text('Try again'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
