@@ -70,6 +70,10 @@ class AppPreferences {
     this.tempUnit = TempUnit.celsius,
     this.notificationsEnabled = false,
     this.onboardingCompleted = false,
+    this.digestEnabled = false,
+    this.digestHour = 8,
+    this.lowStockThresholdGrams = 60,
+    this.freshnessAlertDays = 7,
   });
 
   final AppThemePref themePref;
@@ -78,12 +82,29 @@ class AppPreferences {
   final bool notificationsEnabled;
   final bool onboardingCompleted;
 
+  /// Whether the in-app reminder digest is enabled (preference only; the
+  /// digest is computed on-device, no notification plugin is bundled).
+  final bool digestEnabled;
+
+  /// Hour of day (0-23) the digest is aimed at.
+  final int digestHour;
+
+  /// Remaining grams at or below which a bean counts as low stock.
+  final double lowStockThresholdGrams;
+
+  /// Days of peak freshness left that trigger a freshness alert.
+  final int freshnessAlertDays;
+
   AppPreferences copyWith({
     AppThemePref? themePref,
     WeightUnit? weightUnit,
     TempUnit? tempUnit,
     bool? notificationsEnabled,
     bool? onboardingCompleted,
+    bool? digestEnabled,
+    int? digestHour,
+    double? lowStockThresholdGrams,
+    int? freshnessAlertDays,
   }) {
     return AppPreferences(
       themePref: themePref ?? this.themePref,
@@ -91,6 +112,16 @@ class AppPreferences {
       tempUnit: tempUnit ?? this.tempUnit,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
+      digestEnabled: digestEnabled ?? this.digestEnabled,
+      digestHour: (digestHour ?? this.digestHour).clamp(0, 23),
+      lowStockThresholdGrams:
+          (lowStockThresholdGrams ?? this.lowStockThresholdGrams)
+              .clamp(0, 5000)
+              .toDouble(),
+      freshnessAlertDays: (freshnessAlertDays ?? this.freshnessAlertDays).clamp(
+        0,
+        60,
+      ),
     );
   }
 }
