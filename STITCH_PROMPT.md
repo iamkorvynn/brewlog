@@ -47,3 +47,14 @@ with one clear CTA, never demo data.
 11. Settings: theme segmented control, units (g/oz, °C/°F), notifications
     switch, export/import JSON, clear-all (Berry), licences, about/version.
 12. Licences: bundled OFL/MIT licence texts, app version footer.
+
+## Brew Lab screens (addendum)
+
+Generate in the same locked palette/type: Lab hub (grouped module cards
+with search), extraction brew-control chart, grinder dial-in log, water
+mineral calculator, guided timer countdown, tasting wheel, storage
+freshness cards, reorder forecast, cost analytics, recipe version diffs,
+maintenance schedule, wishlist/roasters, reminder digest, deep-stats
+scatter plots, export/backup snapshots, saved filters/photo timeline,
+and accessibility contrast pairs. Phosphor icons only; empty states
+with one clear call to action; no demo data in any screen.
