@@ -33,7 +33,7 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
 ## Architecture & Stack
 
 - **Flutter** 3.50.4 / **Dart** 3.14.4 (`material_ui` ^1.1.0)
-- **Persistence**: Drift ^2.22.0 + `sqlite3_flutter_libs` (foreign keys enabled via `PRAGMA foreign_keys = ON`, indexed columns, atomic transactions)
+- **Persistence**: Drift ^2.22.0 + `sqlite3_flutter_libs` (schema v2: core tables + 15 Lab tables, in-place migration, foreign keys via `PRAGMA foreign_keys = ON`, indexed columns, atomic transactions)
 - **Media**: `image_picker` ^1.1.2 (graceful fallback when no photo exists)
 - **Layers**:
   - `lib/domain/{models,logic}` — immutable records, freshness, units, validators, query engine, stats calculator, strict JSON backup serializer
@@ -41,7 +41,8 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
   - `lib/state` — reactive `BrewLogController` + `BrewLogScope`
   - `lib/theme` — locked palette (`BrewColors`) and Material 3 theme (`BrewTheme`)
   - `lib/widgets` — Phosphor icon shim, animated primitives, hand-painted charts/illustrations, badges, reusable cards
-  - `lib/screens` — 15 screens covering splash, onboarding, shell, home, beans, brews, methods/equipment, recipes, stats, settings, and licences
+  - `lib/screens` — core screens (splash, onboarding, shell, home, beans, brews, methods/equipment, recipes, stats, settings, licences) plus `lib/screens/lab/` Brew Lab hub and 15 module screens
+  - `docs/` — user guide, architecture, expansion design, design document
 
 ## Design Summary
 
