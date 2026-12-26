@@ -16,6 +16,7 @@ import 'cost_screen.dart';
 import 'recipe_versions_screen.dart';
 import 'maintenance_screen.dart';
 import 'wishlist_screen.dart';
+import 'digest_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -142,6 +143,13 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.maintenanceTasks.isEmpty
               ? null
               : '${controller.maintenanceTasks.length} tasks',
+        ),
+        LabModuleEntry(
+          title: 'Reminder digest',
+          subtitle: 'Freshness, stock, and care nudges',
+          icon: PhosphorIconsRegular.bell,
+          builder: (_) => const DigestScreen(),
+          badge: controller.preferences.digestEnabled ? 'on' : null,
         ),
       ],
       'Insights & data': [
