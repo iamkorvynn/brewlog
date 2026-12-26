@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/brew_records.dart';
 
 /// Reorder forecast for one bean bag.
@@ -78,7 +80,7 @@ abstract final class InventoryForecast {
     var weighted = 0.0;
     var weightSum = 0.0;
     for (var day = 0; day < windowDays; day++) {
-      final weight = _pow(0.5, day / 14);
+      final weight = math.pow(0.5, day / 14).toDouble();
       weighted += (daily[day] ?? 0) * weight;
       weightSum += weight;
     }
@@ -87,28 +89,6 @@ abstract final class InventoryForecast {
     final brewCount = relevant.length;
     final ewmaShare = brewCount >= 10 ? 0.65 : brewCount / 10 * 0.65;
     return plainRate * (1 - ewmaShare) + ewmaRate * ewmaShare;
-  }
-
-  static double _pow(double base, double exponent) {
-    // Small helper avoiding dart:math import churn in this file's tests.
-    var result = 1.0;
-    final whole = exponent.floor();
-    for (var i = 0; i < whole; i++) {
-      result *= base;
-    }
-    final frac = exponent - whole;
-    if (frac > 0) {
-      // exp(frac * ln(base)) via series on ln(0.5).
-      final x = frac * -0.6931471805599453;
-      var term = 1.0;
-      var sum = 1.0;
-      for (var i = 1; i <= 16; i++) {
-        term *= x / i;
-        sum += term;
-      }
-      result *= sum;
-    }
-    return result;
   }
 
   static BeanForecast forecastFor(
