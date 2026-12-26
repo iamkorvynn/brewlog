@@ -13,10 +13,12 @@ First public release of **BrewLog**, an offline-first coffee brewing tracker bui
 - **Search, filter & sort**: Complete filtering and sorting for both beans and brews.
 - **Settings & strict JSON backup**: System/light/dark themes, `g`/`oz` and `°C`/`°F` unit conversions, local reminder preference switch, schema-validated JSON export/import, clear-all confirmation, and bundled open-source licences screen.
 - **Typography & icons**: Bundled Lora & Work Sans (SIL OFL 1.1) and Phosphor Icons (MIT) via local Flutter 3.50-compatible shim, with hand-painted CustomPainter charts and illustrations.
+- **Brew Lab (schema v2, sixth tab)**: Extraction/yield calculator with TDS entry and animated brew-control chart; grinder settings log with best-setting recommendations; water mineral calculator (GH/KH/TDS, presets, scaling, blending); guided brew timer with lap splits; tasting wheel/flavour lexicon with palate trends; freshness/degassing tracker with freeze/thaw effective-age model; consumption-based reorder forecasting; cost-per-cup analytics; recipe versioning with diffs and A/B experiment notes; maintenance/descale schedules; café/beans wishlist and roaster directory; reminder digest with home summary; CSV export plus checksummed full-backup snapshots; deep rating correlations with scatter plots; saved filters, photo timeline, and an accessibility surface. Integrated into bean/brew detail, Home, Stats, and Settings, with hub search and live badges.
 
 ## Verification
 
 - `flutter analyze`: No issues found
-- `flutter test -j 1`: 231 tests passing (coordinator-verified)
-- Commits: 17 genuine conventional commits
+- `flutter test -j 1`: 449 tests passing (GitHub Actions, JDK 21)
+- Commits: 194 genuine conventional commits
+- Material `Icons.` usages in `lib/`: 0 (Phosphor only); demo/seed/sample data: none — the app starts empty
 - Release APK: built automatically via `.github/workflows/release-apk.yml` (JDK 21 Temurin, Flutter 3.50.4)
