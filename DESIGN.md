@@ -136,3 +136,26 @@ tracking for eyebrows.
 - No seeded data: brew methods are user-created rows; suggested method
   names (espresso, pour over, French press, AeroPress, moka, cold brew)
   may appear only as UI hint/suggestion copy, never as seeded DB rows.
+
+## 8. Brew Lab expansion (schema v2)
+
+A sixth **Lab** tab hosts the dialling-in workbench, grouped as
+**Dial in** (extraction & yield, grinder settings, water recipes,
+guided timer, versions & experiments), **Taste & beans** (tasting
+wheel, freshness & storage, wishlist & roasters), **Plan & care**
+(reorder forecast, maintenance & descale, reminder digest), and
+**Insights & data** (cost per cup, deep stats, export & backups,
+filters & photos, accessibility).
+
+Design rules carried over unchanged: locked palette with Caramel/Sage
+restricted to fills/rings/charts, Lora + Work Sans, Phosphor only,
+staggered entrances, animated counters/bars/charts (brew-control chart,
+tasting wheel, scatter plots), honest empty states with one clear next
+step, loading/error states as text, semantics labels on charts/tiles/
+hub cards, and reduced-motion respect. Every module starts empty and
+works on the user's own beans, brews, recipes, and equipment; static
+reference material (flavour lexicon, water presets, extraction ideal
+box) is copy only, never seeded rows. Lab insights also surface on
+bean detail, brew detail, home (digest card), stats (deep-stats link),
+and settings (digest/export/accessibility links). Full module design:
+`docs/EXPANSION.md`; user-facing walkthrough: `docs/USER_GUIDE.md`.
