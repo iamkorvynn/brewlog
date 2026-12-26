@@ -27,6 +27,7 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
 - **Reminder digest**: One daily summary composing overdue maintenance, reorder/low-stock alerts, peak-window freshness nudges, and the top wishlist wish — with persisted enable/hour/alert-window preferences, a notification-style preview, and a home-dashboard summary card.
 - **Export & backups**: Copyable CSV for beans, brews, and lab records; versioned full JSON backup (core + every Lab table) with FNV checksum; in-app snapshots that verify checksum before restore and survive as rollback points.
 - **Deep stats**: Rating correlations vs ratio, water temperature, grind, brew time, dose, and yield (Pearson + Spearman, strongest first), animated scatter plots with trend lines, tercile rating means, and honest small-sample/correlation-vs-causation notes. Linked from Stats.
+- **Filters, photos & accessibility**: Saved beans/brews filter presets with live match counts; a photo timeline merging bean bag and brew photos by month; and an accessibility surface with live text-scale/reduced-motion status, WCAG contrast pairs for the locked palette, and semantics/touch-target rules.
 - **Animations throughout**: Animated cup/steam splash, 3-step onboarding with parallax art and morphing indicators, shared-axis page transitions, staggered card entrances, press-scale feedback, spring star ratings, animated ratio/counter tweens, freshness ring sweep, and animated CustomPainter charts (respecting reduced-motion preferences).
 
 ## Architecture & Stack
