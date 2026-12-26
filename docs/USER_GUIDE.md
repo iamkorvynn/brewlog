@@ -39,3 +39,31 @@ completely empty — every bean, brew, and Lab record is yours.
 - **Versions & experiments** — snapshot a recipe before tweaking it;
   diffs show exactly what changed. A/B experiments change one variable,
   rate both variants, and record the verdict.
+
+## Brew Lab — Taste & beans
+
+- **Tasting wheel** — tag flavours from a reference lexicon (fruity,
+  floral, sweet, nutty, cocoa, spice, roasted, sour/green) with
+  intensity. The wheel and palate trends show what you taste most and
+  which descriptors ride along with your highest-rated cups.
+- **Freshness & storage** — degassing curve and peak window per bag,
+  driven by effective age: frozen days barely count, so a bag frozen at
+  peak stays near peak after thawing. Log freeze/thaw/opened events with
+  portion grams.
+- **Wishlist & roasters** — prioritized beans/cafés/gear to try with
+  estimated spend, plus a searchable roaster directory with ratings and
+  visited marks.
+
+## Brew Lab — Plan & care
+
+- **Reorder forecast** — learns grams-per-day pace from your last 60
+  days of doses (recency-weighted) and shows days left, reorder-by
+  dates with delivery lead time, and suggested order sizes.
+- **Maintenance & descale** — recurring care tasks per machine/grinder
+  with overdue/due-soon states; marking done reschedules automatically.
+  Descale hints scale with water hardness.
+- **Reminder digest** — one daily summary of overdue care, reorder and
+  low-stock alerts, peak-window nudges, and your top wishlist wish.
+  Set the hour and alert windows in the digest screen or Settings; a
+  summary card also appears on Home. (Preference + preview only — no
+  notification plugin is bundled.)
