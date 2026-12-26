@@ -4,6 +4,7 @@ import '../../state/brewlog_controller.dart';
 import '../../theme/brew_colors.dart';
 import '../../theme/brew_theme.dart';
 import '../../widgets/animated_primitives.dart';
+import '../../widgets/lab/lab_components.dart';
 import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
 import 'grinder_screen.dart';
@@ -201,28 +202,30 @@ class LabHubScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Brew Lab')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
-          FadeSlideEntrance(
-            child: Text(
-              'Your dialling-in workbench. Every module works on your own '
-              'beans, brews, and equipment — nothing is pre-filled.',
-              style: Theme.of(context).textTheme.bodyLarge,
+      body: !controller.isLoaded
+          ? const Center(child: LabLoadingState())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: [
+                FadeSlideEntrance(
+                  child: Text(
+                    'Your dialling-in workbench. Every module works on your own '
+                    'beans, brews, and equipment — nothing is pre-filled.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+                for (final section in sections.entries) ...[
+                  const SizedBox(height: 22),
+                  EyebrowLabel(section.key),
+                  const SizedBox(height: 10),
+                  for (var i = 0; i < section.value.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: _ModuleCard(entry: section.value[i], index: i),
+                    ),
+                ],
+              ],
             ),
-          ),
-          for (final section in sections.entries) ...[
-            const SizedBox(height: 22),
-            EyebrowLabel(section.key),
-            const SizedBox(height: 10),
-            for (var i = 0; i < section.value.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _ModuleCard(entry: section.value[i], index: i),
-              ),
-          ],
-        ],
-      ),
     );
   }
 }
