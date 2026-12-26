@@ -15,6 +15,9 @@ import 'add_edit_bean_screen.dart';
 import 'add_edit_brew_screen.dart';
 import 'bean_detail_screen.dart';
 import 'lab/digest_screen.dart';
+import 'lab/timer_screen.dart';
+import 'lab/forecast_screen.dart';
+import 'lab/extraction_screen.dart';
 import 'brew_detail_screen.dart';
 import 'methods_equipment_screen.dart';
 import 'settings_screen.dart';
@@ -88,6 +91,8 @@ class HomeScreen extends StatelessWidget {
               ),
               children: [
                 _DigestHomeCard(controller: controller),
+                const _LabQuickActions(),
+                const SizedBox(height: 12),
                 FadeSlideEntrance(
                   child: Row(
                     children: [
@@ -422,6 +427,40 @@ class _DigestHomeCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Quick jumps into the most-used Lab modules from Home.
+class _LabQuickActions extends StatelessWidget {
+  const _LabQuickActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final actions = <(String, PhosphorIconData, WidgetBuilder)>[
+      ('Timer', PhosphorIconsRegular.timer, (_) => const TimerScreen()),
+      (
+        'Extraction',
+        PhosphorIconsRegular.gauge,
+        (_) => const ExtractionScreen(),
+      ),
+      ('Forecast', PhosphorIconsRegular.trendUp, (_) => const ForecastScreen()),
+    ];
+    return FadeSlideEntrance(
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (label, icon, builder) in actions)
+            ActionChip(
+              avatar: PhosphorIcon(icon, size: 17),
+              label: Text(label),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push(BrewPageRoute<void>(builder: builder)),
+            ),
+        ],
       ),
     );
   }
