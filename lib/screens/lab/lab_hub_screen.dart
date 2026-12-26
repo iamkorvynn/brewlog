@@ -7,6 +7,7 @@ import '../../widgets/animated_primitives.dart';
 import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
 import 'grinder_screen.dart';
+import 'water_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -55,6 +56,16 @@ class LabHubScreen extends StatelessWidget {
               ? null
               : '${controller.grinderSettingLogs.length} '
                     '${controller.grinderSettingLogs.length == 1 ? 'log' : 'logs'}',
+        ),
+        LabModuleEntry(
+          title: 'Water recipes',
+          subtitle: 'Mineral calculator, GH/KH/TDS, scaling & presets',
+          icon: PhosphorIconsRegular.drop,
+          builder: (_) => const WaterScreen(),
+          badge: controller.waterRecipes.isEmpty
+              ? null
+              : '${controller.waterRecipes.length} '
+                    '${controller.waterRecipes.length == 1 ? 'recipe' : 'recipes'}',
         ),
       ],
     };
