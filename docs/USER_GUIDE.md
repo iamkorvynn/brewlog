@@ -67,3 +67,30 @@ completely empty — every bean, brew, and Lab record is yours.
   Set the hour and alert windows in the digest screen or Settings; a
   summary card also appears on Home. (Preference + preview only — no
   notification plugin is bundled.)
+
+## Brew Lab — Insights & data
+
+- **Cost per cup** — dose × price-per-gram split by bean, method, and
+  month, with stock value and a 30-day spend projection. Unpriced brews
+  are excluded honestly, never averaged in as zero.
+- **Deep stats** — rating correlations vs ratio, temperature, grind,
+  brew time, dose, and yield (Pearson + Spearman), scatter plots with
+  trend lines, and tercile means. Correlation is not causation; small
+  samples are flagged.
+- **Export & backups** — copyable CSV for beans, brews, and lab
+  records; a versioned full JSON backup (core + every Lab table) with
+  checksum; in-app snapshots that verify checksum before restore.
+- **Filters & photos** — saved beans/brews filter presets with live
+  match counts, and a photo timeline merging bag and brew photos.
+- **Accessibility** — live text-scale and reduced-motion status, WCAG
+  contrast pairs for the locked palette, and the semantics rules.
+
+## Tips
+
+- Rate every cup, even roughly — grinder recommendations, palate
+  trends, and deep stats all feed on ratings.
+- Snapshot a recipe before a big tweak, and snapshot a backup before
+  clear-all or a phone switch.
+- Freeze at peak in single doses; log the thaw so effective age stays
+  honest.
+- Change one variable at a time and write the experiment down.
