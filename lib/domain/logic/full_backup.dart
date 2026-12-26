@@ -17,7 +17,7 @@ abstract final class FullBackup {
       hash ^= byte;
       hash = (hash * prime) & 0xFFFFFFFFFFFFFFFF;
     }
-    return hash.toRadixString(16).padLeft(16, '0');
+    return hash.toUnsigned(64).toRadixString(16).padLeft(16, '0');
   }
 
   static bool verifyChecksum(String payload, String expected) =>
