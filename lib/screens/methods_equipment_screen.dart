@@ -13,6 +13,7 @@ import '../widgets/brew_badges.dart';
 import '../widgets/brew_components.dart';
 import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
+import 'lab/maintenance_screen.dart';
 
 /// User-created brew methods CRUD and standalone equipment list CRUD.
 ///
@@ -249,7 +250,8 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
                       return ChoiceChip(
                         label: Text(t.label),
                         selected: selectedType == t,
-                        onSelected: (_) => setSheetState(() => selectedType = t),
+                        onSelected: (_) =>
+                            setSheetState(() => selectedType = t),
                       );
                     }).toList(),
                   ),
@@ -264,9 +266,7 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
                   TextFormField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Notes'),
                   ),
                   const SizedBox(height: 18),
                   FilledButton(
@@ -309,6 +309,15 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Methods & gear'),
+        actions: [
+          IconButton(
+            tooltip: 'Maintenance and descale',
+            onPressed: () => Navigator.of(context).push(
+              BrewPageRoute<void>(builder: (_) => const MaintenanceScreen()),
+            ),
+            icon: const PhosphorIcon(PhosphorIconsRegular.wrench),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           tabs: [
@@ -334,8 +343,7 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
               ? EmptyStateView(
                   illustration: BrewIllustrationKind.methods,
                   title: 'No brew methods yet',
-                  message:
-                      'Create your own methods — such as espresso, pour over, French press, AeroPress, moka, or cold brew.',
+                  message: 'Create your own methods — such as espresso, pour over, French press, AeroPress, moka, or cold brew.',
                   actionLabel: 'Create first method',
                   onAction: _openMethodSheet,
                 )
@@ -403,8 +411,9 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
                                     const SizedBox(height: 2),
                                     Text(
                                       meta,
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
                                     if (method.notes != null &&
                                         method.notes!.isNotEmpty)
@@ -463,8 +472,7 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
               ? EmptyStateView(
                   illustration: BrewIllustrationKind.methods,
                   title: 'No equipment added',
-                  message:
-                      'Catalog your grinder, kettle, brewer, scale, and accessories in one standalone gear list.',
+                  message: 'Catalog your grinder, kettle, brewer, scale, and accessories in one standalone gear list.',
                   actionLabel: 'Add first equipment',
                   onAction: _openEquipmentSheet,
                 )
@@ -525,8 +533,9 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
                                             item.brandModel!.isNotEmpty)
                                           item.brandModel!,
                                       ].join(' · '),
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
                                     ),
                                     if (item.notes != null &&
                                         item.notes!.isNotEmpty)
@@ -559,8 +568,7 @@ class _MethodsEquipmentScreenState extends State<MethodsEquipmentScreen>
                                   final ok = await showConfirmDialog(
                                     context,
                                     title: 'Delete ${item.name}?',
-                                    message:
-                                        'This removes this item from your equipment list.',
+                                    message: 'This removes this item from your equipment list.',
                                   );
                                   if (ok) {
                                     await controller.deleteEquipment(item.id);
