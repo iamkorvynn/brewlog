@@ -18,6 +18,7 @@ import 'maintenance_screen.dart';
 import 'wishlist_screen.dart';
 import 'digest_screen.dart';
 import 'export_screen.dart';
+import 'deep_stats_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -169,6 +170,13 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.backupSnapshots.isEmpty
               ? null
               : '${controller.backupSnapshots.length} snapshots',
+        ),
+        LabModuleEntry(
+          title: 'Deep stats',
+          subtitle: 'Rating correlations and scatter plots',
+          icon: PhosphorIconsRegular.chartLineUp,
+          builder: (_) => const DeepStatsScreen(),
+          badge: null,
         ),
       ],
     };
