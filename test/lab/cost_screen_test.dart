@@ -2,7 +2,6 @@ import 'package:brewlog/data/brewlog_repository.dart';
 import 'package:brewlog/screens/lab/cost_screen.dart';
 import 'package:brewlog/screens/lab/lab_hub_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'lab_harness.dart';
 
