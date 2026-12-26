@@ -35,6 +35,10 @@ abstract final class BackupSerializer {
         'tempUnit': payload.preferences.tempUnit.code,
         'notificationsEnabled': payload.preferences.notificationsEnabled,
         'onboardingCompleted': payload.preferences.onboardingCompleted,
+        'digestEnabled': payload.preferences.digestEnabled,
+        'digestHour': payload.preferences.digestHour,
+        'lowStockThresholdGrams': payload.preferences.lowStockThresholdGrams,
+        'freshnessAlertDays': payload.preferences.freshnessAlertDays,
       },
       'beans': payload.beans
           .map(
@@ -171,8 +175,12 @@ abstract final class BackupSerializer {
     final brews = _parseBrews(decoded['brews'], beanIds, methodIds, errors);
     final brewIds = brews.map((b) => b.id).toSet();
 
-    final recipes =
-        _parseRecipes(decoded['recipes'], methodIds, brewIds, errors);
+    final recipes = _parseRecipes(
+      decoded['recipes'],
+      methodIds,
+      brewIds,
+      errors,
+    );
     final equipment = _parseEquipment(decoded['equipment'], errors);
 
     if (errors.isNotEmpty) {
@@ -194,10 +202,7 @@ abstract final class BackupSerializer {
     );
   }
 
-  static AppPreferences _parsePreferences(
-    Object? raw,
-    List<String> errors,
-  ) {
+  static AppPreferences _parsePreferences(Object? raw, List<String> errors) {
     if (raw == null) return const AppPreferences();
     if (raw is! Map<String, Object?>) {
       errors.add('"preferences" must be an object.');
@@ -227,6 +232,25 @@ abstract final class BackupSerializer {
     if (onboardRaw != null && onboardRaw is! bool) {
       errors.add('preferences.onboardingCompleted must be a boolean.');
     }
+    // Lab preference fields are optional so v1 backups still import.
+    final digestRaw = raw['digestEnabled'];
+    if (digestRaw != null && digestRaw is! bool) {
+      errors.add('preferences.digestEnabled must be a boolean.');
+    }
+    final digestHourRaw = raw['digestHour'];
+    if (digestHourRaw != null &&
+        (digestHourRaw is! int || digestHourRaw < 0 || digestHourRaw > 23)) {
+      errors.add('preferences.digestHour must be an integer in 0-23.');
+    }
+    final lowStockRaw = raw['lowStockThresholdGrams'];
+    if (lowStockRaw != null && (lowStockRaw is! num || lowStockRaw < 0)) {
+      errors.add('preferences.lowStockThresholdGrams must be >= 0.');
+    }
+    final freshDaysRaw = raw['freshnessAlertDays'];
+    if (freshDaysRaw != null &&
+        (freshDaysRaw is! int || freshDaysRaw < 0 || freshDaysRaw > 60)) {
+      errors.add('preferences.freshnessAlertDays must be an integer in 0-60.');
+    }
 
     return AppPreferences(
       themePref: AppThemePref.fromCode(themeRaw is String ? themeRaw : null),
@@ -234,6 +258,10 @@ abstract final class BackupSerializer {
       tempUnit: TempUnit.fromCode(tempRaw is String ? tempRaw : null),
       notificationsEnabled: notifRaw is bool ? notifRaw : false,
       onboardingCompleted: onboardRaw is bool ? onboardRaw : false,
+      digestEnabled: digestRaw is bool ? digestRaw : false,
+      digestHour: digestHourRaw is int ? digestHourRaw : 8,
+      lowStockThresholdGrams: lowStockRaw is num ? lowStockRaw.toDouble() : 60,
+      freshnessAlertDays: freshDaysRaw is int ? freshDaysRaw : 7,
     );
   }
 
@@ -260,10 +288,20 @@ abstract final class BackupSerializer {
       if (roastLevelRaw != null && !RoastLevel.isValidCode(roastLevelRaw)) {
         errors.add('$path.roastLevel "$roastLevelRaw" is invalid.');
       }
-      final bagSize =
-          _requireDouble(row, 'bagSizeGrams', path, errors, min: 0.01);
-      final remaining =
-          _requireDouble(row, 'remainingGrams', path, errors, min: 0);
+      final bagSize = _requireDouble(
+        row,
+        'bagSizeGrams',
+        path,
+        errors,
+        min: 0.01,
+      );
+      final remaining = _requireDouble(
+        row,
+        'remainingGrams',
+        path,
+        errors,
+        min: 0,
+      );
       if (bagSize != null && remaining != null && remaining > bagSize + 0.01) {
         errors.add('$path.remainingGrams exceeds bagSizeGrams.');
       }
@@ -271,11 +309,24 @@ abstract final class BackupSerializer {
       final roastDate = _optionalDate(row, 'roastDate', path, errors);
       final roaster = _optionalString(row, 'roaster', path, errors);
       final origin = _optionalString(row, 'origin', path, errors);
-      final notes = _optionalString(row, 'notes', path, errors, maxLength: 2000);
-      final photoPath =
-          _optionalString(row, 'photoPath', path, errors, maxLength: 500);
-      final isFinished = _optionalBool(row, 'isFinished', path, errors) ?? false;
-      final isArchived = _optionalBool(row, 'isArchived', path, errors) ?? false;
+      final notes = _optionalString(
+        row,
+        'notes',
+        path,
+        errors,
+        maxLength: 2000,
+      );
+      final photoPath = _optionalString(
+        row,
+        'photoPath',
+        path,
+        errors,
+        maxLength: 500,
+      );
+      final isFinished =
+          _optionalBool(row, 'isFinished', path, errors) ?? false;
+      final isArchived =
+          _optionalBool(row, 'isArchived', path, errors) ?? false;
       final createdAt = _requireDate(row, 'createdAt', path, errors);
       final updatedAt = _requireDate(row, 'updatedAt', path, errors);
 
@@ -328,15 +379,36 @@ abstract final class BackupSerializer {
         errors.add('$path.id ($id) is duplicated.');
       }
       final name = _requireString(row, 'name', path, errors, maxLength: 60);
-      final notes = _optionalString(row, 'notes', path, errors, maxLength: 1000);
-      final defaultRatio =
-          _optionalDouble(row, 'defaultRatio', path, errors, min: 0.1, max: 100);
-      final defaultTempC =
-          _optionalDouble(row, 'defaultTempC', path, errors, min: 0, max: 105);
+      final notes = _optionalString(
+        row,
+        'notes',
+        path,
+        errors,
+        maxLength: 1000,
+      );
+      final defaultRatio = _optionalDouble(
+        row,
+        'defaultRatio',
+        path,
+        errors,
+        min: 0.1,
+        max: 100,
+      );
+      final defaultTempC = _optionalDouble(
+        row,
+        'defaultTempC',
+        path,
+        errors,
+        min: 0,
+        max: 105,
+      );
       final createdAt = _requireDate(row, 'createdAt', path, errors);
       final updatedAt = _requireDate(row, 'updatedAt', path, errors);
 
-      if (id != null && name != null && createdAt != null && updatedAt != null) {
+      if (id != null &&
+          name != null &&
+          createdAt != null &&
+          updatedAt != null) {
         items.add(
           BrewMethod(
             id: id,
@@ -387,14 +459,31 @@ abstract final class BackupSerializer {
       final brewedAt = _requireDate(row, 'brewedAt', path, errors);
       final dose = _requireDouble(row, 'doseGrams', path, errors, min: 0.01);
       final yieldG = _requireDouble(row, 'yieldGrams', path, errors, min: 0.01);
-      final tempC =
-          _optionalDouble(row, 'waterTempC', path, errors, min: 0, max: 105);
+      final tempC = _optionalDouble(
+        row,
+        'waterTempC',
+        path,
+        errors,
+        min: 0,
+        max: 105,
+      );
       final grind = _optionalString(row, 'grindSetting', path, errors);
       final timeSec = _optionalNonNegInt(row, 'brewTimeSeconds', path, errors);
-      final rating =
-          _optionalDouble(row, 'rating', path, errors, min: 1.0, max: 5.0);
-      final tastingNotes =
-          _optionalString(row, 'tastingNotes', path, errors, maxLength: 2000);
+      final rating = _optionalDouble(
+        row,
+        'rating',
+        path,
+        errors,
+        min: 1.0,
+        max: 5.0,
+      );
+      final tastingNotes = _optionalString(
+        row,
+        'tastingNotes',
+        path,
+        errors,
+        maxLength: 2000,
+      );
       final tags = _optionalStringList(row, 'flavourTags', path, errors);
       final isFavourite =
           _optionalBool(row, 'isFavourite', path, errors) ?? false;
@@ -459,8 +548,12 @@ abstract final class BackupSerializer {
       if (methodId != null && !validMethodIds.contains(methodId)) {
         errors.add('$path.methodId ($methodId) does not match any method.');
       }
-      final sourceBrewId =
-          _optionalPositiveInt(row, 'sourceBrewId', path, errors);
+      final sourceBrewId = _optionalPositiveInt(
+        row,
+        'sourceBrewId',
+        path,
+        errors,
+      );
       if (sourceBrewId != null && !validBrewIds.contains(sourceBrewId)) {
         errors.add(
           '$path.sourceBrewId ($sourceBrewId) does not match any brew.',
@@ -468,11 +561,23 @@ abstract final class BackupSerializer {
       }
       final dose = _requireDouble(row, 'doseGrams', path, errors, min: 0.01);
       final yieldG = _requireDouble(row, 'yieldGrams', path, errors, min: 0.01);
-      final tempC =
-          _optionalDouble(row, 'waterTempC', path, errors, min: 0, max: 105);
+      final tempC = _optionalDouble(
+        row,
+        'waterTempC',
+        path,
+        errors,
+        min: 0,
+        max: 105,
+      );
       final grind = _optionalString(row, 'grindSetting', path, errors);
       final timeSec = _optionalNonNegInt(row, 'brewTimeSeconds', path, errors);
-      final notes = _optionalString(row, 'notes', path, errors, maxLength: 1000);
+      final notes = _optionalString(
+        row,
+        'notes',
+        path,
+        errors,
+        maxLength: 1000,
+      );
       final createdAt = _requireDate(row, 'createdAt', path, errors);
       final updatedAt = _requireDate(row, 'updatedAt', path, errors);
 
@@ -503,10 +608,7 @@ abstract final class BackupSerializer {
     return items;
   }
 
-  static List<EquipmentItem> _parseEquipment(
-    Object? raw,
-    List<String> errors,
-  ) {
+  static List<EquipmentItem> _parseEquipment(Object? raw, List<String> errors) {
     if (raw is! List<Object?>) {
       errors.add('"equipment" must be a JSON array.');
       return const [];
@@ -530,11 +632,20 @@ abstract final class BackupSerializer {
         errors.add('$path.type "$typeRaw" is invalid.');
       }
       final brandModel = _optionalString(row, 'brandModel', path, errors);
-      final notes = _optionalString(row, 'notes', path, errors, maxLength: 1000);
+      final notes = _optionalString(
+        row,
+        'notes',
+        path,
+        errors,
+        maxLength: 1000,
+      );
       final createdAt = _requireDate(row, 'createdAt', path, errors);
       final updatedAt = _requireDate(row, 'updatedAt', path, errors);
 
-      if (id != null && name != null && createdAt != null && updatedAt != null) {
+      if (id != null &&
+          name != null &&
+          createdAt != null &&
+          updatedAt != null) {
         items.add(
           EquipmentItem(
             id: id,
