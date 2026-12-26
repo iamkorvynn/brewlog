@@ -69,5 +69,12 @@ Toolchain: Flutter 3.50.4 / Dart 3.14.4 (`source ~/workspace/toolchains/env.sh`,
   (foundation, extraction, timer, storage, forecast, cost, versions,
   maintenance, wishlist, digest, export/backup, deep stats, library,
   accessibility), plus bean/brew/home/stats/settings integrations.
-- Final verified numbers (commits, tests, analyze, APK) are recorded in
-  RELEASE_NOTES.md at ship time.
+- Final verified numbers: 194 genuine conventional commits total;
+  `flutter analyze` clean; `flutter test -j 1` 449 tests passing in
+  GitHub Actions (run 51997789815 at 192 commits, before the two
+  final documentation commits); release APK rebuilt from the final
+  tagged commit via the JDK 21 workflow and attached to v1.0.0.
+- Verification fixes along the way: tasting widget tests now create
+  the Lab harness in `setUp` (fake-async deadlock), export CSV preview
+  ExpansionTile wrapped in transparent Material, and the FNV-1a
+  checksum formats hi/lo 32-bit halves so it is always 16 hex chars.
