@@ -1,0 +1,148 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../state/brewlog_controller.dart';
+import '../../theme/brew_colors.dart';
+import '../../theme/brew_theme.dart';
+import '../../widgets/animated_primitives.dart';
+import '../../widgets/lab/lab_components.dart';
+import '../../widgets/phosphor_shim.dart';
+import 'extraction_screen.dart';
+
+/// One Brew Lab module entry on the hub.
+class LabModuleEntry {
+  const LabModuleEntry({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.builder,
+    this.badge,
+  });
+
+  final String title;
+  final String subtitle;
+  final PhosphorIconData icon;
+  final WidgetBuilder builder;
+
+  /// Optional live count/status shown as a chip (e.g. saved readings).
+  final String? badge;
+}
+
+/// Brew Lab hub: dialling-in, tasting, planning, and insight modules,
+/// grouped so the workbench stays scannable as it grows.
+class LabHubScreen extends StatelessWidget {
+  const LabHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = BrewLogScope.of(context);
+    final sections = <String, List<LabModuleEntry>>{
+      'Dial in': [
+        LabModuleEntry(
+          title: 'Extraction & yield',
+          subtitle: 'TDS entry, extraction yield, brew-control chart',
+          icon: PhosphorIconsRegular.gauge,
+          builder: (_) => const ExtractionScreen(),
+          badge: controller.extractionReadings.isEmpty
+              ? null
+              : '${controller.extractionReadings.length} readings',
+        ),
+      ],
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Brew Lab')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: [
+          FadeSlideEntrance(
+            child: Text(
+              'Your dialling-in workbench. Every module works on your own '
+              'beans, brews, and equipment — nothing is pre-filled.',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+          for (final section in sections.entries) ...[
+            const SizedBox(height: 22),
+            EyebrowLabel(section.key),
+            const SizedBox(height: 10),
+            for (var i = 0; i < section.value.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _ModuleCard(entry: section.value[i], index: i),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ModuleCard extends StatelessWidget {
+  const _ModuleCard({required this.entry, required this.index});
+
+  final LabModuleEntry entry;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return FadeSlideEntrance(
+      delay: Duration(milliseconds: 50 * index.clamp(0, 8)),
+      child: BouncyPress(
+        onTap: () =>
+            Navigator.of(context)
+                .push(BrewPageRoute<void>(builder: entry.builder)),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BrewTheme.cardDecoration(context),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? BrewColors.darkCaramelSoft
+                      : BrewColors.caramelSoft,
+                ),
+                child: PhosphorIcon(
+                  entry.icon,
+                  size: 24,
+                  color: isDark
+                      ? BrewColors.darkCaramel
+                      : BrewColors.caramelDeep,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      entry.subtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (entry.badge != null) ...[
+                      const SizedBox(height: 6),
+                      Chip(
+                        label: Text(entry.badge!),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const PhosphorIcon(PhosphorIconsRegular.caretRight, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

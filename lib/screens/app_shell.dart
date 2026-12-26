@@ -6,10 +6,11 @@ import 'add_edit_brew_screen.dart';
 import 'beans_screen.dart';
 import 'brews_screen.dart';
 import 'home_screen.dart';
+import 'lab/lab_hub_screen.dart';
 import 'recipes_screen.dart';
 import 'stats_screen.dart';
 
-/// Main Material 3 navigation shell with 5 tabs and an animated "Log brew" FAB.
+/// Main Material 3 navigation shell with 6 tabs and an animated "Log brew" FAB.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.initialIndex = 0});
 
@@ -46,15 +47,13 @@ class _AppShellState extends State<AppShell> {
       const BrewsScreen(),
       const RecipesScreen(),
       const StatsScreen(),
+      const LabHubScreen(),
     ];
 
     final showFab = _index <= 2;
 
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: pages,
-      ),
+      body: IndexedStack(index: _index, children: pages),
       floatingActionButton: showFab
           ? FloatingActionButton.extended(
               onPressed: _openLogBrew,
@@ -99,6 +98,11 @@ class _AppShellState extends State<AppShell> {
             icon: PhosphorIcon(PhosphorIconsRegular.chartBar),
             selectedIcon: PhosphorIcon(PhosphorIconsFill.chartBar),
             label: 'Stats',
+          ),
+          NavigationDestination(
+            icon: PhosphorIcon(PhosphorIconsRegular.flask),
+            selectedIcon: PhosphorIcon(PhosphorIconsRegular.flask),
+            label: 'Lab',
           ),
         ],
       ),
