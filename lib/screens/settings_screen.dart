@@ -9,6 +9,9 @@ import '../theme/brew_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/brew_components.dart';
 import '../widgets/phosphor_shim.dart';
+import 'lab/accessibility_screen.dart';
+import 'lab/digest_screen.dart';
+import 'lab/export_screen.dart';
 import 'licences_screen.dart';
 import 'methods_equipment_screen.dart';
 
@@ -138,8 +141,8 @@ class SettingsScreen extends StatelessWidget {
                     child: Text(
                       errorMsg!,
                       style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(ctx).colorScheme.onErrorContainer,
-                          ),
+                        color: Theme.of(ctx).colorScheme.onErrorContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -147,7 +150,9 @@ class SettingsScreen extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: () async {
                     try {
-                      final payload = await controller.importJson(textCtrl.text);
+                      final payload = await controller.importJson(
+                        textCtrl.text,
+                      );
                       if (ctx.mounted) Navigator.of(ctx).pop();
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -184,16 +189,15 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showConfirmDialog(
       context,
       title: 'Clear all data?',
-      message:
-          'This permanently deletes all beans, brews, methods, recipes, and equipment. Your theme and unit preferences remain.',
+      message: 'This permanently deletes all beans, brews, methods, recipes, and equipment. Your theme and unit preferences remain.',
       confirmLabel: 'Clear all',
     );
     if (!ok || !context.mounted) return;
     await controller.clearAllData();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('All brewing data cleared.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('All brewing data cleared.')));
   }
 
   @override
@@ -254,8 +258,10 @@ class SettingsScreen extends StatelessWidget {
                     SegmentedButton<WeightUnit>(
                       showSelectedIcon: false,
                       segments: WeightUnit.values
-                          .map((u) =>
-                              ButtonSegment(value: u, label: Text(u.label)))
+                          .map(
+                            (u) =>
+                                ButtonSegment(value: u, label: Text(u.label)),
+                          )
                           .toList(),
                       selected: {prefs.weightUnit},
                       onSelectionChanged: (sel) =>
@@ -275,8 +281,10 @@ class SettingsScreen extends StatelessWidget {
                     SegmentedButton<TempUnit>(
                       showSelectedIcon: false,
                       segments: TempUnit.values
-                          .map((u) =>
-                              ButtonSegment(value: u, label: Text(u.label)))
+                          .map(
+                            (u) =>
+                                ButtonSegment(value: u, label: Text(u.label)),
+                          )
                           .toList(),
                       selected: {prefs.tempUnit},
                       onSelectionChanged: (sel) =>
@@ -353,10 +361,13 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const Divider(),
                   ListTile(
-                    leading:
-                        const PhosphorIcon(PhosphorIconsRegular.uploadSimple),
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.uploadSimple,
+                    ),
                     title: const Text('Import data from JSON'),
-                    subtitle: const Text('Strict schema & reference validation'),
+                    subtitle: const Text(
+                      'Strict schema & reference validation',
+                    ),
                     onTap: () => _importJson(context),
                   ),
                   const Divider(),
@@ -372,8 +383,67 @@ class SettingsScreen extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: const Text('Delete all beans, brews, and gear'),
+                    subtitle: const Text(
+                      'Delete beans, brews, gear, and Lab data (snapshots kept)',
+                    ),
                     onTap: () => _clearAll(context),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const EyebrowLabel('Brew Lab'),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BrewTheme.cardDecoration(context),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(BrewTheme.radiusCard),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.bell),
+                    title: const Text('Reminder digest'),
+                    subtitle: const Text('Freshness, stock, and care nudges'),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      BrewPageRoute<void>(builder: (_) => const DigestScreen()),
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(PhosphorIconsRegular.archive),
+                    title: const Text('Export & backups'),
+                    subtitle: const Text('CSV, full JSON backup, snapshots'),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      BrewPageRoute<void>(builder: (_) => const ExportScreen()),
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const PhosphorIcon(
+                      PhosphorIconsRegular.shieldCheck,
+                    ),
+                    title: const Text('Accessibility'),
+                    subtitle: const Text('Contrast, text scale, semantics'),
+                    trailing: const PhosphorIcon(
+                      PhosphorIconsRegular.caretRight,
+                      size: 18,
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      BrewPageRoute<void>(
+                        builder: (_) => const AccessibilityScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
