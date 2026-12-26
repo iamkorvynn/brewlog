@@ -12,6 +12,7 @@ import 'water_screen.dart';
 import 'timer_screen.dart';
 import 'storage_screen.dart';
 import 'forecast_screen.dart';
+import 'cost_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -111,6 +112,15 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.activeBeans.isEmpty
               ? null
               : '${controller.activeBeans.length} active bags',
+        ),
+      ],
+      'Insights & data': [
+        LabModuleEntry(
+          title: 'Cost per cup',
+          subtitle: 'Bean/method/month cost analytics',
+          icon: PhosphorIconsRegular.currencyDollar,
+          builder: (_) => const CostScreen(),
+          badge: null,
         ),
       ],
     };
