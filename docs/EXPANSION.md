@@ -51,3 +51,12 @@ copy, never user data.
 13. CSV export and backup versioning with checksummed snapshots.
 14. Deep stats: rating correlations vs ratio/temperature/grind/time.
 15. Accessibility pass, saved filters, and photo timeline.
+
+## Status
+
+All 15 modules shipped in v1.0.0: extraction, grinder, water, timer,
+tasting, storage, forecast, cost, versions/experiments, maintenance,
+wishlist/roasters, digest, CSV/backup, deep stats, and
+filters/photos/accessibility — plus bean/brew/home/stats/settings
+integrations, hub search, and onboarding. See `docs/USER_GUIDE.md`
+and `docs/ARCHITECTURE.md`.
