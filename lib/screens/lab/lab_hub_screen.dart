@@ -20,6 +20,7 @@ import 'digest_screen.dart';
 import 'export_screen.dart';
 import 'deep_stats_screen.dart';
 import 'library_screen.dart';
+import 'accessibility_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -187,6 +188,13 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.savedFilters.isEmpty
               ? null
               : '${controller.savedFilters.length} filters',
+        ),
+        LabModuleEntry(
+          title: 'Accessibility',
+          subtitle: 'Contrast, text scale, semantics',
+          icon: PhosphorIconsRegular.shieldCheck,
+          builder: (_) => const AccessibilityScreen(),
+          badge: null,
         ),
       ],
     };
