@@ -150,7 +150,7 @@ void main() {
     expect(saved.notes, 'Bright citrus');
 
     expect(find.text('Ethiopia Worka · V60 — 18.5'), findsOneWidget);
-    expect(find.text('Average rating by setting'), findsOneWidget);
+    expect(find.text('AVERAGE RATING BY SETTING'), findsOneWidget);
     expect(find.text('18.5'), findsWidgets);
   });
 

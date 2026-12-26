@@ -359,17 +359,20 @@ class _GrinderScreenState extends State<GrinderScreen> {
                   onChanged: (value) => setState(() => _equipmentId = value),
                 ),
                 const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _dialedIn,
-                  onChanged: (value) => setState(() => _dialedIn = value),
-                  secondary: const PhosphorIcon(
-                    PhosphorIconsRegular.checkCircle,
-                    size: 20,
-                  ),
-                  title: const Text('Dialed in'),
-                  subtitle: const Text(
-                    'Prefer this setting in recommendations',
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _dialedIn,
+                    onChanged: (value) => setState(() => _dialedIn = value),
+                    secondary: const PhosphorIcon(
+                      PhosphorIconsRegular.checkCircle,
+                      size: 20,
+                    ),
+                    title: const Text('Dialed in'),
+                    subtitle: const Text(
+                      'Prefer this setting in recommendations',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
