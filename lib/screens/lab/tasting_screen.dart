@@ -218,8 +218,150 @@ class _TastingScreenState extends State<TastingScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          LabSectionCard(
+            title: 'Palate trends',
+            icon: PhosphorIconsRegular.trendUp,
+            child: summary.isEmpty
+                ? const LabEmptyState(
+                    icon: PhosphorIconsRegular.trendUp,
+                    title: 'No palate trends yet',
+                    message:
+                        'Top descriptors, recent shifts, and notes linked to '
+                        'high-rated brews will appear here as you log.',
+                  )
+                : _trendsSection(context, summary),
+          ),
+          const SizedBox(height: 16),
+          LabSectionCard(
+            title: 'Entry history',
+            icon: PhosphorIconsRegular.clockCounterClockwise,
+            child: controller.flavourEntries.isEmpty
+                ? const LabEmptyState(
+                    icon: PhosphorIconsRegular.tag,
+                    title: 'No entries saved',
+                    message:
+                        'Pick a category and descriptor above to save your '
+                        'first tasting entry.',
+                  )
+                : Column(
+                    children: [
+                      for (
+                        var i = 0;
+                        i < controller.flavourEntries.length;
+                        i++
+                      )
+                        _historyTile(context, controller, i),
+                    ],
+                  ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _trendsSection(BuildContext context, PalateSummary summary) {
+    final trend = summary.recentTrend;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (trend != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: LabMetric(
+                  label: 'Recent intensity',
+                  value: trend.recentAverageIntensity,
+                  decimals: 1,
+                  suffix: ' / 5',
+                  icon: PhosphorIconsRegular.trendUp,
+                ),
+              ),
+              Expanded(
+                child: LabMetric(
+                  label: 'Observations',
+                  value: summary.totalObservations.toDouble(),
+                  decimals: 0,
+                  icon: PhosphorIconsRegular.sparkle,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${trend.directionLabel} · Recent top: '
+            '${trend.recentTopCategory ?? '—'}'
+            '${trend.earlierTopCategory != null ? ' (was ${trend.earlierTopCategory})' : ''}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const Divider(height: 24),
+        ],
+        if (summary.topDescriptors.isNotEmpty) ...[
+          Text(
+            'Top descriptors',
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final d in summary.topDescriptors)
+                Chip(
+                  label: Text('${d.descriptor} (${d.count})'),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
+        ],
+        if (summary.highRatingAssociations.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            'High-rating associations (4.0+ stars)',
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 8),
+          for (final a in summary.highRatingAssociations)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${a.descriptor} · ${a.category}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  Text(
+                    '${a.averageRating.toStringAsFixed(1)}★ (${a.count})',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _historyTile(
+    BuildContext context,
+    BrewLogController controller,
+    int index,
+  ) {
+    final entry = controller.flavourEntries[index];
+    final bean = controller.beanById(entry.beanId);
+    return LabRecordTile(
+      index: index,
+      icon: PhosphorIconsRegular.sparkle,
+      title: '${entry.descriptor} · ${entry.category}',
+      subtitle: [
+        'Intensity ${entry.intensity.toStringAsFixed(1)}/5',
+        if (bean != null) bean.name,
+        labDateLabel(entry.tastedAt),
+        if (entry.notes != null) entry.notes!,
+      ].join(' · '),
+      onDelete: () => controller.deleteFlavourEntry(entry.id),
     );
   }
 
