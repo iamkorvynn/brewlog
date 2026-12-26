@@ -14,6 +14,7 @@ import 'storage_screen.dart';
 import 'forecast_screen.dart';
 import 'cost_screen.dart';
 import 'recipe_versions_screen.dart';
+import 'maintenance_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -122,6 +123,15 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.activeBeans.isEmpty
               ? null
               : '${controller.activeBeans.length} active bags',
+        ),
+        LabModuleEntry(
+          title: 'Maintenance & descale',
+          subtitle: 'Care schedules, due states, completion',
+          icon: PhosphorIconsRegular.wrench,
+          builder: (_) => const MaintenanceScreen(),
+          badge: controller.maintenanceTasks.isEmpty
+              ? null
+              : '${controller.maintenanceTasks.length} tasks',
         ),
       ],
       'Insights & data': [
