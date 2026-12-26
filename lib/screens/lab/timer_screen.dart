@@ -96,6 +96,286 @@ class _TimerScreenState extends State<TimerScreen> {
     );
   }
 
+  void _toggleRun(List<TimerStep> steps) {
+    if (_running) {
+      _ticker?.cancel();
+      setState(() => _running = false);
+      return;
+    }
+    if (steps.isEmpty) return;
+    if (BrewTimerEngine.isFinished(steps, _elapsed)) {
+      setState(() {
+        _elapsed = 0;
+        _pendingLaps.clear();
+      });
+    }
+    setState(() => _running = true);
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _elapsed++);
+      if (BrewTimerEngine.isFinished(steps, _elapsed)) {
+        _ticker?.cancel();
+        setState(() => _running = false);
+      }
+    });
+  }
+
+  void _reset() {
+    _ticker?.cancel();
+    setState(() {
+      _running = false;
+      _elapsed = 0;
+      _pendingLaps.clear();
+    });
+  }
+
+  void _lap(List<TimerStep> steps) {
+    if (_elapsed <= 0) return;
+    final index = BrewTimerEngine.activeStepIndex(steps, _elapsed);
+    final title = (index >= 0 && index < steps.length)
+        ? steps[index].title
+        : 'Finish';
+    final split = BrewTimerEngine.lapSplit(_elapsed, [
+      for (final lap in _pendingLaps) lap.total,
+    ]);
+    setState(
+      () => _pendingLaps.add((stepTitle: title, split: split, total: _elapsed)),
+    );
+  }
+
+  Future<void> _saveLaps(BrewLogController controller) async {
+    if (_pendingLaps.isEmpty) return;
+    final now = DateTime.now();
+    final label =
+        'Brew ${labDateLabel(now)} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    for (final lap in _pendingLaps) {
+      await controller.addTimerLap(
+        TimerLap(
+          id: 0,
+          sessionLabel: label,
+          stepTitle: lap.stepTitle,
+          splitSeconds: lap.split,
+          totalSeconds: lap.total,
+          recordedAt: now,
+          createdAt: now,
+        ),
+      );
+    }
+    if (!mounted) return;
+    setState(() => _pendingLaps.clear());
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Lap splits saved')));
+  }
+
+  Widget _guidedMode(
+    BuildContext context,
+    BrewLogController controller,
+    List<TimerStep> steps,
+  ) {
+    final index = BrewTimerEngine.activeStepIndex(steps, _elapsed);
+    final finished = BrewTimerEngine.isFinished(steps, _elapsed);
+    final active = (index >= 0 && index < steps.length) ? steps[index] : null;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LabSectionCard(
+      title: 'Guided mode',
+      icon: PhosphorIconsRegular.skipForward,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: SizedBox(
+              width: 168,
+              height: 168,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CircularProgressIndicator(
+                    value: BrewTimerEngine.progress(steps, _elapsed),
+                    strokeWidth: 10,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      finished ? BrewColors.sage : BrewColors.caramel,
+                    ),
+                  ),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          BrewTimerEngine.formatClock(_elapsed),
+                          style: Theme.of(context).textTheme.displaySmall,
+                        ),
+                        Text(
+                          finished
+                              ? 'Done'
+                              : active == null
+                              ? 'Ready'
+                              : '${BrewTimerEngine.formatClock(BrewTimerEngine.secondsLeftInStep(steps, _elapsed))} left',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: Text(
+              finished
+                  ? 'Brew complete — enjoy.'
+                  : active == null
+                  ? 'Press start when the kettle is ready.'
+                  : 'Step ${index + 1}/${steps.length}: ${active.title}'
+                        '${active.instruction != null ? ' — ${active.instruction}' : ''}'
+                        '${active.targetWaterGrams != null ? ' · to ${active.targetWaterGrams!.toStringAsFixed(0)}g' : ''}',
+              key: ValueKey(active?.id ?? (finished ? -2 : -1)),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: BouncyPress(
+                  onTap: steps.isEmpty ? null : () => _toggleRun(steps),
+                  child: FilledButton.icon(
+                    onPressed: steps.isEmpty ? null : () => _toggleRun(steps),
+                    icon: PhosphorIcon(
+                      _running
+                          ? PhosphorIconsRegular.hourglassMedium
+                          : PhosphorIconsRegular.skipForward,
+                      size: 18,
+                    ),
+                    label: Text(
+                      _running ? 'Pause' : (finished ? 'Restart' : 'Start'),
+                    ),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _elapsed > 0 ? () => _lap(steps) : null,
+                  icon: const PhosphorIcon(
+                    PhosphorIconsRegular.clock,
+                    size: 18,
+                  ),
+                  label: const Text('Lap'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              IconButton(
+                tooltip: 'Reset timer',
+                onPressed: _reset,
+                icon: const PhosphorIcon(
+                  PhosphorIconsRegular.arrowCounterClockwise,
+                ),
+              ),
+            ],
+          ),
+          if (_pendingLaps.isNotEmpty) ...[
+            const Divider(height: 28),
+            for (var i = 0; i < _pendingLaps.length; i++)
+              LabRecordTile(
+                index: i,
+                icon: PhosphorIconsRegular.clock,
+                title:
+                    '${_pendingLaps[i].stepTitle} · split ${BrewTimerEngine.formatClock(_pendingLaps[i].split)}',
+                subtitle:
+                    'total ${BrewTimerEngine.formatClock(_pendingLaps[i].total)}',
+              ),
+            const SizedBox(height: 10),
+            LabSaveButton(
+              label: 'Save lap splits',
+              icon: PhosphorIconsBold.check,
+              onPressed: () => _saveLaps(controller),
+            ),
+          ],
+          if (isDark) const SizedBox.shrink(),
+        ],
+      ),
+    );
+  }
+
+  Widget _lapHistory(BuildContext context, BrewLogController controller) {
+    final sessions = BrewTimerEngine.lapsBySession(controller.timerLaps);
+    final stats = BrewTimerEngine.splitStats(controller.timerLaps);
+    return LabSectionCard(
+      title: 'Lap history',
+      icon: PhosphorIconsRegular.clockCounterClockwise,
+      child: controller.timerLaps.isEmpty
+          ? const LabEmptyState(
+              icon: PhosphorIconsRegular.clock,
+              title: 'No laps saved',
+              message:
+                  'Run the guided timer and press Lap at each pour. '
+                  'Saved splits show how repeatable your pours are.',
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (stats != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: LabMetric(
+                          label: 'Fastest split',
+                          value: stats.fastest.toDouble(),
+                          decimals: 0,
+                          suffix: 's',
+                        ),
+                      ),
+                      Expanded(
+                        child: LabMetric(
+                          label: 'Average split',
+                          value: stats.average,
+                          decimals: 0,
+                          suffix: 's',
+                        ),
+                      ),
+                      Expanded(
+                        child: LabMetric(
+                          label: 'Slowest split',
+                          value: stats.slowest.toDouble(),
+                          decimals: 0,
+                          suffix: 's',
+                        ),
+                      ),
+                    ],
+                  ),
+                const Divider(height: 28),
+                for (final session in sessions.entries) ...[
+                  EyebrowLabel(session.key),
+                  for (var i = 0; i < session.value.length; i++)
+                    LabRecordTile(
+                      index: i,
+                      icon: PhosphorIconsRegular.clock,
+                      title:
+                          '${session.value[i].stepTitle} · split ${BrewTimerEngine.formatClock(session.value[i].splitSeconds)}',
+                      subtitle:
+                          'total ${BrewTimerEngine.formatClock(session.value[i].totalSeconds)}',
+                      onDelete: () =>
+                          controller.deleteTimerLap(session.value[i].id),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = BrewLogScope.of(context);
@@ -262,6 +542,10 @@ class _TimerScreenState extends State<TimerScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          _guidedMode(context, controller, steps),
+          const SizedBox(height: 16),
+          _lapHistory(context, controller),
         ],
       ),
     );
