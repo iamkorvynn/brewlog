@@ -10,6 +10,7 @@ import 'grinder_screen.dart';
 import 'tasting_screen.dart';
 import 'water_screen.dart';
 import 'timer_screen.dart';
+import 'storage_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -89,6 +90,15 @@ class LabHubScreen extends StatelessWidget {
               ? null
               : '${controller.flavourEntries.length} '
                     '${controller.flavourEntries.length == 1 ? 'note' : 'notes'}',
+        ),
+        LabModuleEntry(
+          title: 'Freshness & storage',
+          subtitle: 'Degassing, peak window, freeze/thaw log',
+          icon: PhosphorIconsRegular.snowflake,
+          builder: (_) => const StorageScreen(),
+          badge: controller.storageEvents.isEmpty
+              ? null
+              : '${controller.storageEvents.length} events',
         ),
       ],
     };
