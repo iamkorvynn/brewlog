@@ -11,9 +11,9 @@ void main() {
     addTearDown(harness.dispose);
     final now = DateTime(2026, 12, 26, 10);
 
-    expect(await harness.repo.lab.getAllFlavourEntries(), isEmpty);
+    expect(await harness.controller.lab.getAllFlavourEntries(), isEmpty);
 
-    final id = await harness.repo.lab.addFlavourEntry(
+    final id = await harness.controller.lab.addFlavourEntry(
       FlavourEntry(
         id: 0,
         category: 'Fruity',
@@ -25,20 +25,20 @@ void main() {
         updatedAt: now,
       ),
     );
-    var all = await harness.repo.lab.getAllFlavourEntries();
+    var all = await harness.controller.lab.getAllFlavourEntries();
     expect(all.length, 1);
     expect(all.first.descriptor, 'Berry');
     expect(all.first.intensity, 3.5);
 
-    await harness.repo.lab.updateFlavourEntry(
+    await harness.controller.lab.updateFlavourEntry(
       all.first.copyWith(intensity: 4.5, notes: 'Jammy'),
     );
-    all = await harness.repo.lab.getAllFlavourEntries();
+    all = await harness.controller.lab.getAllFlavourEntries();
     expect(all.first.intensity, 4.5);
     expect(all.first.notes, 'Jammy');
 
-    await harness.repo.lab.deleteFlavourEntry(id);
-    expect(await harness.repo.lab.getAllFlavourEntries(), isEmpty);
+    await harness.controller.lab.deleteFlavourEntry(id);
+    expect(await harness.controller.lab.getAllFlavourEntries(), isEmpty);
   });
 
   testWidgets('TastingScreen shows empty states when no notes exist', (

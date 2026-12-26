@@ -64,9 +64,8 @@ class _TastingScreenState extends State<TastingScreen> {
       _notes.clear();
       _error = null;
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Flavour entry saved')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Flavour entry saved')));
   }
 
   @override
@@ -246,11 +245,7 @@ class _TastingScreenState extends State<TastingScreen> {
                   )
                 : Column(
                     children: [
-                      for (
-                        var i = 0;
-                        i < controller.flavourEntries.length;
-                        i++
-                      )
+                      for (var i = 0; i < controller.flavourEntries.length; i++)
                         _historyTile(context, controller, i),
                     ],
                   ),
@@ -384,7 +379,7 @@ class _TastingScreenState extends State<TastingScreen> {
         for (var i = 0; i < sorted.length; i++) ...[
           LabBar(
             label: sorted[i].key,
-            value: sorted[i].value,
+            fraction: sorted[i].value,
             valueLabel: '${(sorted[i].value * 100).round()}%',
             color: palette[i % palette.length],
           ),

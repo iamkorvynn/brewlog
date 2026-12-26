@@ -7,10 +7,7 @@ import '../models/lab_records.dart';
 
 /// One flavour category in the reference wheel taxonomy.
 class FlavourCategory {
-  const FlavourCategory({
-    required this.name,
-    required this.descriptors,
-  });
+  const FlavourCategory({required this.name, required this.descriptors});
 
   final String name;
   final List<String> descriptors;
@@ -88,14 +85,7 @@ abstract final class FlavourLexicon {
     ),
     FlavourCategory(
       name: 'Roasted',
-      descriptors: [
-        'Toast',
-        'Malt',
-        'Smoky',
-        'Cedar',
-        'Tobacco',
-        'Ash',
-      ],
+      descriptors: ['Toast', 'Malt', 'Smoky', 'Cedar', 'Tobacco', 'Ash'],
     ),
     FlavourCategory(
       name: 'Sour-Green',
@@ -110,20 +100,12 @@ abstract final class FlavourLexicon {
     ),
     FlavourCategory(
       name: 'Other',
-      descriptors: [
-        'Earthy',
-        'Musty',
-        'Woody',
-        'Butter',
-        'Cream',
-        'Mineral',
-      ],
+      descriptors: ['Earthy', 'Musty', 'Woody', 'Butter', 'Cream', 'Mineral'],
     ),
   ];
 
   /// Ordered list of category names.
-  static List<String> get categoryNames =>
-      [for (final c in categories) c.name];
+  static List<String> get categoryNames => [for (final c in categories) c.name];
 
   /// Returns descriptors belonging to [category] (case-insensitive),
   /// or an empty list if not found.
@@ -267,33 +249,35 @@ abstract final class FlavourLexicon {
       }
     }
 
-    final topDescriptors = [
-      for (final e in descriptorCounts.entries)
-        DescriptorCount(
-          descriptor: displayNames[e.key] ?? e.key,
-          category: descriptorCategories[e.key] ?? 'Other',
-          count: e.value,
-        ),
-    ]..sort((a, b) {
-        final cmp = b.count.compareTo(a.count);
-        return cmp != 0 ? cmp : a.descriptor.compareTo(b.descriptor);
-      });
+    final topDescriptors =
+        [
+          for (final e in descriptorCounts.entries)
+            DescriptorCount(
+              descriptor: displayNames[e.key] ?? e.key,
+              category: descriptorCategories[e.key] ?? 'Other',
+              count: e.value,
+            ),
+        ]..sort((a, b) {
+          final cmp = b.count.compareTo(a.count);
+          return cmp != 0 ? cmp : a.descriptor.compareTo(b.descriptor);
+        });
 
-    final highRatingAssociations = [
-      for (final e in ratingSums.entries)
-        DescriptorAssociation(
-          descriptor: displayNames[e.key] ?? e.key,
-          category:
-              descriptorCategories[e.key] ?? categoryForDescriptor(e.key),
-          count: ratingCounts[e.key]!,
-          averageRating: e.value / ratingCounts[e.key]!,
-        ),
-    ]..sort((a, b) {
-        final cmp = b.averageRating.compareTo(a.averageRating);
-        if (cmp != 0) return cmp;
-        final c2 = b.count.compareTo(a.count);
-        return c2 != 0 ? c2 : a.descriptor.compareTo(b.descriptor);
-      });
+    final highRatingAssociations =
+        [
+          for (final e in ratingSums.entries)
+            DescriptorAssociation(
+              descriptor: displayNames[e.key] ?? e.key,
+              category:
+                  descriptorCategories[e.key] ?? categoryForDescriptor(e.key),
+              count: ratingCounts[e.key]!,
+              averageRating: e.value / ratingCounts[e.key]!,
+            ),
+        ]..sort((a, b) {
+          final cmp = b.averageRating.compareTo(a.averageRating);
+          if (cmp != 0) return cmp;
+          final c2 = b.count.compareTo(a.count);
+          return c2 != 0 ? c2 : a.descriptor.compareTo(b.descriptor);
+        });
 
     final trend = _computeRecentTrend(entries);
 

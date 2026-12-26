@@ -185,7 +185,10 @@ void main() {
       expect(summary.categoryShares['Fruity'], closeTo(0.5, 0.001));
       expect(summary.categoryShares['Floral'], closeTo(0.25, 0.001));
       expect(summary.categoryShares['Cocoa'], closeTo(0.25, 0.001));
-      final sum = summary.categoryShares.values.fold<double>(0, (a, b) => a + b);
+      final sum = summary.categoryShares.values.fold<double>(
+        0,
+        (a, b) => a + b,
+      );
       expect(sum, closeTo(1.0, 0.001));
     });
 
@@ -206,10 +209,7 @@ void main() {
 
     test('combines entries and brew flavourTags in topDescriptors', () {
       final summary = FlavourLexicon.analyzePalate(
-        entries: [
-          entry(1, 'Fruity', 'Berry'),
-          entry(2, 'Sweet', 'Caramel'),
-        ],
+        entries: [entry(1, 'Fruity', 'Berry'), entry(2, 'Sweet', 'Caramel')],
         brews: [
           brew(1, tags: const ['berry', 'Jasmine']),
           brew(2, tags: const ['Berry']),
@@ -233,7 +233,10 @@ void main() {
         ],
       );
       final assoc = summary.highRatingAssociations;
-      expect(assoc.map((a) => a.descriptor), containsAll(['Jasmine', 'Bergamot']));
+      expect(
+        assoc.map((a) => a.descriptor),
+        containsAll(['Jasmine', 'Bergamot']),
+      );
       expect(assoc.map((a) => a.descriptor), isNot(contains('Ash')));
       expect(assoc.map((a) => a.descriptor), isNot(contains('Smoky')));
       final bergamot = assoc.firstWhere((a) => a.descriptor == 'Bergamot');
