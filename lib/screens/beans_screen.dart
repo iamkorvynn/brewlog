@@ -11,6 +11,7 @@ import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_bean_screen.dart';
 import 'bean_detail_screen.dart';
+import 'lab/forecast_screen.dart';
 
 /// Coffee beans inventory screen with search, roast/freshness filters,
 /// finished/archived toggle, and sort sheet.
@@ -70,9 +71,7 @@ class _BeansScreenState extends State<BeansScreen> {
 
   void _clearFilters() {
     _searchCtrl.clear();
-    setState(
-      () => _query = BeanQuery(sort: _query.sort),
-    );
+    setState(() => _query = BeanQuery(sort: _query.sort));
   }
 
   @override
@@ -85,6 +84,13 @@ class _BeansScreenState extends State<BeansScreen> {
       appBar: AppBar(
         title: const Text('Beans'),
         actions: [
+          IconButton(
+            tooltip: 'Reorder forecast',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(BrewPageRoute<void>(builder: (_) => const ForecastScreen())),
+            icon: const PhosphorIcon(PhosphorIconsRegular.trendUp),
+          ),
           IconButton(
             tooltip: 'Sort beans',
             onPressed: _openSortSheet,
@@ -107,8 +113,7 @@ class _BeansScreenState extends State<BeansScreen> {
           ? EmptyStateView(
               illustration: BrewIllustrationKind.beans,
               title: 'No beans in inventory',
-              message:
-                  'Track roast dates, origins, and remaining grams across every bag you brew.',
+              message: 'Track roast dates, origins, and remaining grams across every bag you brew.',
               actionLabel: 'Add your first beans',
               onAction: () => Navigator.of(context).push(
                 BrewPageRoute<void>(
@@ -137,8 +142,10 @@ class _BeansScreenState extends State<BeansScreen> {
                           size: 20,
                         ),
                       ),
-                      prefixIconConstraints:
-                          const BoxConstraints(minWidth: 40, minHeight: 20),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 20,
+                      ),
                       suffixIcon: _query.text.isNotEmpty
                           ? IconButton(
                               onPressed: () {
@@ -179,37 +186,37 @@ class _BeansScreenState extends State<BeansScreen> {
                       ...FreshnessStatus.values
                           .where((s) => s != FreshnessStatus.unknown)
                           .map((status) {
-                        final selected = _query.freshness == status;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            label: Text(status.label),
-                            selected: selected,
-                            onSelected: (on) => setState(
-                              () => _query = _query.copyWith(
-                                freshness: on ? status : null,
+                            final selected = _query.freshness == status;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(status.label),
+                                selected: selected,
+                                onSelected: (on) => setState(
+                                  () => _query = _query.copyWith(
+                                    freshness: on ? status : null,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }),
+                            );
+                          }),
                       ...RoastLevel.values
                           .where((r) => r != RoastLevel.other)
                           .map((level) {
-                        final selected = _query.roastLevel == level;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            label: Text(level.shortLabel),
-                            selected: selected,
-                            onSelected: (on) => setState(
-                              () => _query = _query.copyWith(
-                                roastLevel: on ? level : null,
+                            final selected = _query.roastLevel == level;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                label: Text(level.shortLabel),
+                                selected: selected,
+                                onSelected: (on) => setState(
+                                  () => _query = _query.copyWith(
+                                    roastLevel: on ? level : null,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }),
+                            );
+                          }),
                     ],
                   ),
                 ),
@@ -244,8 +251,9 @@ class _BeansScreenState extends State<BeansScreen> {
                                 child: BeanCard(
                                   bean: bean,
                                   weightUnit: prefs.weightUnit,
-                                  brewCount:
-                                      controller.brewCountForBean(bean.id),
+                                  brewCount: controller.brewCountForBean(
+                                    bean.id,
+                                  ),
                                   onTap: () => Navigator.of(context).push(
                                     BrewPageRoute<void>(
                                       builder: (_) =>
