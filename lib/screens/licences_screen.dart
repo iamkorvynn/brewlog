@@ -78,6 +78,11 @@ class _LicencesScreenState extends State<LicencesScreen> {
                       'Onboarding and empty-state illustrations are hand-painted with Flutter CustomPainter in the app palette — no third-party illustration packs or Lottie/Rive assets are bundled.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Brew Lab reference material (flavour lexicon, water target profiles, extraction ideal box) is original reference copy written for BrewLog — no third-party datasets are bundled.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -99,8 +104,12 @@ class _LicencesScreenState extends State<LicencesScreen> {
                           entry.title,
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        childrenPadding:
-                            const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        childrenPadding: const EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          16,
+                        ),
                         children: [
                           SelectableText(
                             texts[i],
