@@ -193,6 +193,24 @@ class BrewLogController extends ChangeNotifier {
     await refreshLab();
   }
 
+  /// Total Lab records across all module slices.
+  int get labRecordCount =>
+      _extractionReadings.length +
+      _grinderSettingLogs.length +
+      _waterRecipes.length +
+      _timerSteps.length +
+      _timerLaps.length +
+      _flavourEntries.length +
+      _storageEvents.length +
+      _maintenanceTasks.length +
+      _wishlistItems.length +
+      _roasterEntries.length +
+      _recipeVersions.length +
+      _experimentNotes.length +
+      _savedFilters.length +
+      _brewPhotos.length +
+      _backupSnapshots.length;
+
   /// Reloads every Lab slice from SQLite.
   Future<void> refreshLab() async {
     final results = await Future.wait([
