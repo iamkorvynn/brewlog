@@ -201,7 +201,7 @@ class _GrinderScreenState extends State<GrinderScreen> {
                     duration: const Duration(milliseconds: 260),
                     child: Container(
                       key: ValueKey(
-                        '${trendResult.direction}-${_beanId}-${_methodId}-${logs.length}',
+                        '${trendResult.direction}-$_beanId-$_methodId-${logs.length}',
                       ),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
