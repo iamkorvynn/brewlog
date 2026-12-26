@@ -15,6 +15,7 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
 - **Brew Lab (dialling-in workbench)**: A sixth Lab tab groups expansion modules that all start empty and work on your own data.
   - **Extraction & yield**: Refractometer TDS entry with live extraction-yield math (EY = TDS × yield ÷ dose), zone classification with dial-in advice, an animated brew-control chart (ideal box + ratio diagonals, espresso readings ringed), and saved reading history with average EY / ideal-box share.
   - **Grinder settings log**: Track dial-in settings (plain numbers or `rotations+clicks` notation) linked to beans, methods, and equipment with dialed-in flags, half-star ratings, trend detection (finer/coarser/steady), average rating bars by setting bucket, per-bean best settings, history recommendations, and quick toggle/delete controls.
+  - **Water recipes & mineral calculator**: Compute GH, KH, estimated TDS, Ca:Mg ratio, and ion breakdown live from six brewing salts (Epsom, gypsum, baking soda, CaCl2·2H2O, MgCl2·6H2O, KHCO3) with classification advice vs SCA-ish targets, reference profile chips (copy only), batch scaling, water blending math, and saved recipe CRUD.
 - **Animations throughout**: Animated cup/steam splash, 3-step onboarding with parallax art and morphing indicators, shared-axis page transitions, staggered card entrances, press-scale feedback, spring star ratings, animated ratio/counter tweens, freshness ring sweep, and animated CustomPainter charts (respecting reduced-motion preferences).
 
 ## Architecture & Stack
