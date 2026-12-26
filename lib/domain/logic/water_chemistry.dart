@@ -310,4 +310,230 @@ abstract final class WaterChemistry {
     }
     return notes.join(' ');
   }
+
+  /// Scales every salt mass in [recipe] proportionally to [targetVolumeMl].
+  /// Returns the original recipe unchanged when volumes are non-positive.
+  static WaterRecipe scaleToVolume(WaterRecipe recipe, double targetVolumeMl) {
+    if (recipe.volumeMl <= 0 ||
+        targetVolumeMl <= 0 ||
+        !recipe.volumeMl.isFinite ||
+        !targetVolumeMl.isFinite) {
+      return recipe;
+    }
+    final factor = targetVolumeMl / recipe.volumeMl;
+    return recipe.copyWith(
+      volumeMl: targetVolumeMl,
+      epsomGrams: recipe.epsomGrams * factor,
+      gypsumGrams: recipe.gypsumGrams * factor,
+      bakingSodaGrams: recipe.bakingSodaGrams * factor,
+      calciumChlorideGrams: recipe.calciumChlorideGrams * factor,
+      magnesiumChlorideGrams: recipe.magnesiumChlorideGrams * factor,
+      potassiumBicarbonateGrams: recipe.potassiumBicarbonateGrams * factor,
+    );
+  }
+
+  /// Computes how much of two source waters to mix to hit [targetTdsPpm]
+  /// in [totalVolumeMl]. Returns null when inputs are invalid or when
+  /// [targetTdsPpm] lies outside `[min(low, high), max(low, high)]`.
+  static WaterBlendResult? blendToTargetTds({
+    required double waterATdsPpm,
+    required double waterBTdsPpm,
+    required double targetTdsPpm,
+    required double totalVolumeMl,
+  }) {
+    if (!waterATdsPpm.isFinite ||
+        !waterBTdsPpm.isFinite ||
+        !targetTdsPpm.isFinite ||
+        !totalVolumeMl.isFinite) {
+      return null;
+    }
+    if (waterATdsPpm < 0 ||
+        waterBTdsPpm < 0 ||
+        targetTdsPpm < 0 ||
+        totalVolumeMl <= 0) {
+      return null;
+    }
+    final diff = waterBTdsPpm - waterATdsPpm;
+    if (diff.abs() < 1e-9) {
+      if ((targetTdsPpm - waterATdsPpm).abs() < 1e-6) {
+        return WaterBlendResult(
+          volumeAMl: totalVolumeMl / 2,
+          volumeBMl: totalVolumeMl / 2,
+          fractionA: 0.5,
+          resultingTdsPpm: waterATdsPpm,
+        );
+      }
+      return null;
+    }
+    final fractionB = (targetTdsPpm - waterATdsPpm) / diff;
+    if (fractionB < -1e-9 || fractionB > 1.0 + 1e-9) {
+      return null;
+    }
+    final clampedB = fractionB.clamp(0.0, 1.0);
+    final fractionA = 1.0 - clampedB;
+    return WaterBlendResult(
+      volumeAMl: totalVolumeMl * fractionA,
+      volumeBMl: totalVolumeMl * clampedB,
+      fractionA: fractionA,
+      resultingTdsPpm:
+          waterATdsPpm * fractionA + waterBTdsPpm * clampedB,
+    );
+  }
+
+  /// Validates water recipe form inputs. Returns an error message or null.
+  static String? validate({
+    required String name,
+    required double? volumeMl,
+    double? epsomGrams,
+    double? gypsumGrams,
+    double? bakingSodaGrams,
+    double? calciumChlorideGrams,
+    double? magnesiumChlorideGrams,
+    double? potassiumBicarbonateGrams,
+  }) {
+    if (name.trim().isEmpty) {
+      return 'Enter a recipe name before saving.';
+    }
+    if (volumeMl == null || volumeMl <= 0 || !volumeMl.isFinite) {
+      return 'Enter a positive batch volume in mL.';
+    }
+    final salts = <String, double?>{
+      'Epsom salt': epsomGrams,
+      'Gypsum': gypsumGrams,
+      'Baking soda': bakingSodaGrams,
+      'Calcium chloride': calciumChlorideGrams,
+      'Magnesium chloride': magnesiumChlorideGrams,
+      'Potassium bicarbonate': potassiumBicarbonateGrams,
+    };
+    for (final entry in salts.entries) {
+      final value = entry.value;
+      if (value != null && (!value.isFinite || value < 0)) {
+        return '${entry.key} must be zero or a positive number.';
+      }
+    }
+    return null;
+  }
+
+  /// Static reference copy profiles inspired by common specialty targets.
+  /// These are never persisted automatically; users apply them to the form
+  /// and save explicitly.
+  static const List<WaterProfilePreset> referenceProfiles = [
+    WaterProfilePreset(
+      id: 'sca',
+      label: 'SCA target',
+      description: 'Reference ~68 GH / ~40 KH',
+      targetMgGhPpm: 40,
+      targetCaGhPpm: 28,
+      targetKhPpm: 40,
+      usePotashBuffer: false,
+    ),
+    WaterProfilePreset(
+      id: 'bright',
+      label: 'Light & bright',
+      description: 'Lower buffer for floral pour-overs',
+      targetMgGhPpm: 40,
+      targetCaGhPpm: 15,
+      targetKhPpm: 20,
+      usePotashBuffer: true,
+    ),
+    WaterProfilePreset(
+      id: 'balanced',
+      label: 'Balanced filter',
+      description: 'Sweet everyday brew water',
+      targetMgGhPpm: 35,
+      targetCaGhPpm: 30,
+      targetKhPpm: 35,
+      usePotashBuffer: false,
+    ),
+    WaterProfilePreset(
+      id: 'espresso',
+      label: 'Espresso soft',
+      description: 'Lower scale risk with steady crema',
+      targetMgGhPpm: 30,
+      targetCaGhPpm: 15,
+      targetKhPpm: 35,
+      usePotashBuffer: true,
+    ),
+  ];
+}
+
+/// Mixing volumes for blending two waters to hit a target TDS.
+class WaterBlendResult {
+  const WaterBlendResult({
+    required this.volumeAMl,
+    required this.volumeBMl,
+    required this.fractionA,
+    required this.resultingTdsPpm,
+  });
+
+  final double volumeAMl;
+  final double volumeBMl;
+  final double fractionA;
+  final double resultingTdsPpm;
+
+  double get fractionB => 1.0 - fractionA;
+}
+
+/// Static reference target profile copy for filling the calculator form.
+class WaterProfilePreset {
+  const WaterProfilePreset({
+    required this.id,
+    required this.label,
+    required this.description,
+    required this.targetMgGhPpm,
+    required this.targetCaGhPpm,
+    required this.targetKhPpm,
+    this.usePotashBuffer = false,
+  });
+
+  final String id;
+  final String label;
+  final String description;
+  final double targetMgGhPpm;
+  final double targetCaGhPpm;
+  final double targetKhPpm;
+
+  /// When true, computes KH using KHCO3; otherwise uses baking soda (NaHCO3).
+  final bool usePotashBuffer;
+
+  /// Computes salt gram weights needed for [volumeMl] of distilled/RO base.
+  WaterRecipeSalts saltsForVolume(double volumeMl) {
+    final litres = volumeMl > 0 && volumeMl.isFinite ? volumeMl / 1000.0 : 1.0;
+    final epsom = (targetMgGhPpm / WaterMolarFactors.epsomGhPerGpl) * litres;
+    final gypsum = (targetCaGhPpm / WaterMolarFactors.gypsumGhPerGpl) * litres;
+    final bakingSoda = usePotashBuffer
+        ? 0.0
+        : (targetKhPpm / WaterMolarFactors.bakingSodaKhPerGpl) * litres;
+    final khco3 = usePotashBuffer
+        ? (targetKhPpm / WaterMolarFactors.potassiumBicarbonateKhPerGpl) *
+              litres
+        : 0.0;
+    return WaterRecipeSalts(
+      epsomGrams: epsom,
+      gypsumGrams: gypsum,
+      bakingSodaGrams: bakingSoda,
+      calciumChlorideGrams: 0,
+      magnesiumChlorideGrams: 0,
+      potassiumBicarbonateGrams: khco3,
+    );
+  }
+}
+
+/// Gram weights for the six supported brewing water salts.
+class WaterRecipeSalts {
+  const WaterRecipeSalts({
+    this.epsomGrams = 0,
+    this.gypsumGrams = 0,
+    this.bakingSodaGrams = 0,
+    this.calciumChlorideGrams = 0,
+    this.magnesiumChlorideGrams = 0,
+    this.potassiumBicarbonateGrams = 0,
+  });
+
+  final double epsomGrams;
+  final double gypsumGrams;
+  final double bakingSodaGrams;
+  final double calciumChlorideGrams;
+  final double magnesiumChlorideGrams;
+  final double potassiumBicarbonateGrams;
 }
