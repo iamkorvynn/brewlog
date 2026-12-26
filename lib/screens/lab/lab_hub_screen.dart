@@ -17,6 +17,7 @@ import 'recipe_versions_screen.dart';
 import 'maintenance_screen.dart';
 import 'wishlist_screen.dart';
 import 'digest_screen.dart';
+import 'export_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -159,6 +160,15 @@ class LabHubScreen extends StatelessWidget {
           icon: PhosphorIconsRegular.currencyDollar,
           builder: (_) => const CostScreen(),
           badge: null,
+        ),
+        LabModuleEntry(
+          title: 'Export & backups',
+          subtitle: 'CSV export, full backup, snapshots',
+          icon: PhosphorIconsRegular.archive,
+          builder: (_) => const ExportScreen(),
+          badge: controller.backupSnapshots.isEmpty
+              ? null
+              : '${controller.backupSnapshots.length} snapshots',
         ),
       ],
     };
