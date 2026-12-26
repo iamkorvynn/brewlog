@@ -238,58 +238,64 @@ class _ModuleCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return FadeSlideEntrance(
       delay: Duration(milliseconds: 50 * index.clamp(0, 8)),
-      child: BouncyPress(
-        onTap: () =>
-            Navigator.of(context)
-                .push(BrewPageRoute<void>(builder: entry.builder)),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BrewTheme.cardDecoration(context),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isDark
-                      ? BrewColors.darkCaramelSoft
-                      : BrewColors.caramelSoft,
+      child: Semantics(
+        button: true,
+        label:
+            '${entry.title}. ${entry.subtitle}'
+            '${entry.badge != null ? '. ${entry.badge}' : ''}',
+        child: BouncyPress(
+          onTap: () =>
+              Navigator.of(context)
+                  .push(BrewPageRoute<void>(builder: entry.builder)),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BrewTheme.cardDecoration(context),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDark
+                        ? BrewColors.darkCaramelSoft
+                        : BrewColors.caramelSoft,
+                  ),
+                  child: PhosphorIcon(
+                    entry.icon,
+                    size: 24,
+                    color: isDark
+                        ? BrewColors.darkCaramel
+                        : BrewColors.caramelDeep,
+                  ),
                 ),
-                child: PhosphorIcon(
-                  entry.icon,
-                  size: 24,
-                  color: isDark
-                      ? BrewColors.darkCaramel
-                      : BrewColors.caramelDeep,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      entry.subtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    if (entry.badge != null) ...[
-                      const SizedBox(height: 6),
-                      Chip(
-                        label: Text(entry.badge!),
-                        visualDensity: VisualDensity.compact,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.title,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        entry.subtitle,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (entry.badge != null) ...[
+                        const SizedBox(height: 6),
+                        Chip(
+                          label: Text(entry.badge!),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const PhosphorIcon(PhosphorIconsRegular.caretRight, size: 20),
-            ],
+                const PhosphorIcon(PhosphorIconsRegular.caretRight, size: 20),
+              ],
+            ),
           ),
         ),
       ),

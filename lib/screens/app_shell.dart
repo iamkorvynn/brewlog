@@ -56,6 +56,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(index: _index, children: pages),
       floatingActionButton: showFab
           ? FloatingActionButton.extended(
+              tooltip: 'Log brew',
               onPressed: _openLogBrew,
               icon: AnimatedRotation(
                 turns: _fabSpinCount * 0.25,
