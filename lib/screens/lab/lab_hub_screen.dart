@@ -7,6 +7,7 @@ import '../../widgets/animated_primitives.dart';
 import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
 import 'grinder_screen.dart';
+import 'tasting_screen.dart';
 import 'water_screen.dart';
 import 'timer_screen.dart';
 
@@ -76,6 +77,18 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.timerSteps.isEmpty
               ? null
               : '${controller.timerSteps.length} steps',
+        ),
+      ],
+      'Taste & beans': [
+        LabModuleEntry(
+          title: 'Tasting wheel',
+          subtitle: 'Flavour lexicon, category wheel & palate trends',
+          icon: PhosphorIconsRegular.sparkle,
+          builder: (_) => const TastingScreen(),
+          badge: controller.flavourEntries.isEmpty
+              ? null
+              : '${controller.flavourEntries.length} '
+                    '${controller.flavourEntries.length == 1 ? 'note' : 'notes'}',
         ),
       ],
     };
