@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/logic/date_utils.dart';
+import '../domain/logic/cost_analytics.dart';
+import '../domain/logic/extraction_calculator.dart';
 import '../domain/logic/freshness_calculator.dart';
+import '../domain/logic/grinder_log_analyzer.dart';
+import '../domain/logic/inventory_forecast.dart';
+import '../domain/logic/storage_tracker.dart';
 import '../domain/logic/unit_converter.dart';
 import '../state/brewlog_controller.dart';
 import '../theme/brew_colors.dart';
@@ -9,6 +14,7 @@ import '../theme/brew_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/brew_badges.dart';
 import '../widgets/brew_components.dart';
+import '../widgets/lab/lab_components.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_bean_screen.dart';
 import 'add_edit_brew_screen.dart';
@@ -89,10 +95,7 @@ class BeanDetailScreen extends StatelessWidget {
                 value: 'archive',
                 child: Text(bean.isArchived ? 'Unarchive bag' : 'Archive bag'),
               ),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Text('Delete bag'),
-              ),
+              const PopupMenuItem(value: 'delete', child: Text('Delete bag')),
             ],
           ),
         ],
@@ -146,7 +149,10 @@ class BeanDetailScreen extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 4,
                           children: [
-                            FreshnessBadge(status: report.status, compact: true),
+                            FreshnessBadge(
+                              status: report.status,
+                              compact: true,
+                            ),
                             RoastBadge(level: bean.roastLevel),
                           ],
                         ),
@@ -291,8 +297,7 @@ class BeanDetailScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     BrewPageRoute<void>(
-                      builder: (_) =>
-                          AddEditBrewScreen(prefillBeanId: bean.id),
+                      builder: (_) => AddEditBrewScreen(prefillBeanId: bean.id),
                       slideFromBottom: true,
                     ),
                   ),
@@ -319,6 +324,10 @@ class BeanDetailScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+          const SectionHeader(title: 'Lab insights'),
+          const SizedBox(height: 8),
+          _BeanLabInsights(controller: controller, beanId: bean.id),
+          const SizedBox(height: 24),
           SectionHeader(title: 'Brew history (${brews.length})'),
           const SizedBox(height: 8),
           if (brews.isEmpty)
@@ -328,10 +337,10 @@ class BeanDetailScreen extends StatelessWidget {
               child: Text(
                 'No brews logged with this bag yet.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isDark
-                          ? BrewColors.darkOnSurfaceMuted
-                          : BrewColors.inkMuted,
-                    ),
+                  color: isDark
+                      ? BrewColors.darkOnSurfaceMuted
+                      : BrewColors.inkMuted,
+                ),
               ),
             )
           else
@@ -352,6 +361,80 @@ class BeanDetailScreen extends StatelessWidget {
                 ),
               );
             }),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lab-module summary for one bean: storage status, reorder forecast,
+/// cost per cup, extraction average, and best grinder setting.
+class _BeanLabInsights extends StatelessWidget {
+  const _BeanLabInsights({required this.controller, required this.beanId});
+
+  final BrewLogController controller;
+  final int beanId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bean = controller.beanById(beanId);
+    if (bean == null) return const SizedBox.shrink();
+    final events = StorageTracker.forBean(controller.storageEvents, beanId);
+    final forecast = InventoryForecast.forecastFor(bean, controller.brews);
+    final beanBrews = controller.brewsForBean(beanId);
+    final cost = CostAnalytics.summary(beanBrews, controller.beansById);
+    final readings = controller.extractionReadings
+        .where((r) => r.beanId == beanId)
+        .toList();
+    final avgEy = ExtractionCalculator.averageEy(readings);
+    final bestGrind = GrinderLogAnalyzer.bestSetting(
+      controller.grinderSettingLogs,
+      beanId: beanId,
+    );
+    final rows = <(String, String)>[
+      ('Storage', StorageTracker.statusSummary(bean, events)),
+      (
+        'Forecast',
+        forecast.isUnknown
+            ? 'Log brews to forecast reorder date'
+            : '~${forecast.daysLeft!.toStringAsFixed(0)} days left · '
+                  'reorder by ${labDateLabel(forecast.reorderBy!)}',
+      ),
+      if (cost.priced > 0)
+        (
+          'Cost per cup',
+          '${CostAnalytics.formatMoney(cost.costPerCup)} '
+              'over ${cost.priced} priced cups',
+        ),
+      if (avgEy != null)
+        (
+          'Extraction',
+          'avg ${avgEy.toStringAsFixed(1)}% EY over ${readings.length} readings',
+        ),
+      if (bestGrind != null)
+        (
+          'Best grind',
+          '${bestGrind.settingLabel}'
+              '${bestGrind.rating != null ? ' · rated ${bestGrind.rating!.toStringAsFixed(1)}' : ''}',
+        ),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BrewTheme.cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 110, child: EyebrowLabel(label)),
+                  Expanded(child: Text(value)),
+                ],
+              ),
+            ),
         ],
       ),
     );
