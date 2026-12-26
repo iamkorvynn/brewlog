@@ -148,6 +148,9 @@ class _GrinderScreenState extends State<GrinderScreen> {
       methodName: selectedMethod?.name,
     );
     final equipmentItems = _orderedEquipment(controller);
+    final ratingBuckets = GrinderLogAnalyzer.ratingByBucket(logs)
+        .where((b) => b.averageRating != null)
+        .toList(growable: false);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final parsed = _resolvedValue;
 
@@ -448,11 +451,12 @@ class _GrinderScreenState extends State<GrinderScreen> {
           ),
           const SizedBox(height: 16),
           _bestSettingsCard(context, controller, logs),
-          if (GrinderLogAnalyzer.ratingByBucket(logs)
-              .any((b) => b.averageRating != null)) ...[
+          if (ratingBuckets.isNotEmpty) ...[
             const SizedBox(height: 16),
-            _ratingBucketsCard(context, logs),
+            _ratingBucketsCard(context, ratingBuckets),
           ],
+          const SizedBox(height: 16),
+          _historyCard(context, controller, logs),
         ],
       ),
     );
@@ -530,13 +534,7 @@ class _GrinderScreenState extends State<GrinderScreen> {
     );
   }
 
-  Widget _ratingBucketsCard(
-    BuildContext context,
-    List<GrinderSettingLog> logs,
-  ) {
-    final buckets = GrinderLogAnalyzer.ratingByBucket(logs)
-        .where((b) => b.averageRating != null)
-        .toList(growable: false);
+  Widget _ratingBucketsCard(BuildContext context, List<SettingBucket> buckets) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return LabSectionCard(
       title: 'Average rating by setting',
@@ -555,6 +553,74 @@ class _GrinderScreenState extends State<GrinderScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _historyCard(
+    BuildContext context,
+    BrewLogController controller,
+    List<GrinderSettingLog> logs,
+  ) {
+    return LabSectionCard(
+      title: 'Setting history',
+      icon: PhosphorIconsRegular.clockCounterClockwise,
+      child: logs.isEmpty
+          ? const LabEmptyState(
+              icon: PhosphorIconsRegular.slidersHorizontal,
+              title: 'No grinder logs yet',
+              message:
+                  'Log a grind setting above after a brew. Your best settings, '
+                  'trends, and dial-in history will appear here.',
+            )
+          : Column(
+              children: [
+                for (var i = 0; i < logs.length; i++)
+                  _historyTile(context, controller, logs[i], i),
+              ],
+            ),
+    );
+  }
+
+  Widget _historyTile(
+    BuildContext context,
+    BrewLogController controller,
+    GrinderSettingLog log,
+    int index,
+  ) {
+    final bean = controller.beanById(log.beanId);
+    final method = controller.methodById(log.methodId);
+    final gear = _equipmentById(controller, log.equipmentId);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final subtitleParts = [
+      if (log.rating != null) '${log.rating!.toStringAsFixed(1)}/5',
+      if (log.dialedIn) 'Dialed in',
+      if (bean != null) bean.name,
+      if (method != null) method.name,
+      if (gear != null) gear.name,
+      labDateLabel(log.loggedAt),
+      if (log.notes != null) log.notes!,
+    ];
+    return LabRecordTile(
+      index: index,
+      icon: log.dialedIn
+          ? PhosphorIconsRegular.checkCircle
+          : PhosphorIconsRegular.slidersHorizontal,
+      title: log.settingLabel,
+      subtitle: subtitleParts.join(' · '),
+      trailing: IconButton(
+        tooltip: log.dialedIn ? 'Unmark dialed in' : 'Mark dialed in',
+        icon: PhosphorIcon(
+          PhosphorIconsRegular.checkCircle,
+          size: 19,
+          color: log.dialedIn
+              ? (isDark ? BrewColors.darkSage : BrewColors.sageDeep)
+              : null,
+        ),
+        onPressed: () => controller.updateGrinderSettingLog(
+          log.copyWith(dialedIn: !log.dialedIn, updatedAt: DateTime.now()),
+        ),
+      ),
+      onDelete: () => controller.deleteGrinderSettingLog(log.id),
     );
   }
 }
