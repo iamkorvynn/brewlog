@@ -1,17 +1,52 @@
-# brewlog
+# BrewLog
 
-BrewLog — offline-first coffee brewing tracker.
+Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/SQLite.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Coffee beans inventory**: Create, edit, finish, archive, and delete bags with name, roaster, origin, roast date, roast level, bag size, remaining weight, price, notes, and optional photo (`image_picker` with Phosphor fallback). Freshness bands are computed automatically from roast date (**Resting**: 0–3d, **Peak**: 4–21d, **Fading**: 22–35d, **Stale**: 36+d, **Unknown**: missing/future date).
+- **User-created brew methods**: Starts empty with zero seeded rows. Suggested names (espresso, pour over, French press, AeroPress, moka, cold brew) appear only as UI hint copy. Deleting a method sets `methodId` to `NULL` on linked brews and recipes (`ON DELETE SET NULL`), preserving brew history.
+- **Brew session logging**: Bean, method, date/time, dose, yield (live animated `1:X` ratio readout), water temp, grind setting, brew time (`m:ss` or seconds), half-star rating (`1.0–5.0`), tasting notes, flavour tags, and favourite toggle. Transactional inventory accounting deducts dose on log, reconciles deltas or bean swaps on edit, and restores dose on delete (clamped to `[0, bagSize]`).
+- **Recipes & favourites**: Save a brew session as a reusable recipe, manage saved recipes, brew directly from a recipe prefill, and view favourited brews.
+- **Standalone equipment list**: CRUD inventory for grinders, kettles, brewers, scales, and accessories (kept standalone and decoupled from individual brew sessions).
+- **Home dashboard & stats**: Animated counters, freshness/stock alerts, brews-per-method animated bars, rating averages overall / by method / by bean, weekly & monthly consumption charts, brew streaks, and top flavour tags.
+- **Search, filter, and sort**: Full query controls for beans (text, roast level, freshness, finished/archived toggle, 5 sort orders) and brews (text, method, bean, min rating, favourites, 5 sort orders).
+- **Settings & portable backup**: Persisted theme (`system`/`light`/`dark`), units (`g`/`oz`, `°C`/`°F`), local reminder preference toggle (preference only, no notification plugin), versioned JSON export/import with strict schema and foreign-key validation, clear-all confirmation, and bundled licences screen.
+- **Animations throughout**: Animated cup/steam splash, 3-step onboarding with parallax art and morphing indicators, shared-axis page transitions, staggered card entrances, press-scale feedback, spring star ratings, animated ratio/counter tweens, freshness ring sweep, and animated CustomPainter charts (respecting reduced-motion preferences).
 
-A few resources to get you started if this is your first Flutter project:
+## Architecture & Stack
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Flutter** 3.50.4 / **Dart** 3.14.4 (`material_ui` ^1.1.0)
+- **Persistence**: Drift ^2.22.0 + `sqlite3_flutter_libs` (foreign keys enabled via `PRAGMA foreign_keys = ON`, indexed columns, atomic transactions)
+- **Media**: `image_picker` ^1.1.2 (graceful fallback when no photo exists)
+- **Layers**:
+  - `lib/domain/{models,logic}` — immutable records, freshness, units, validators, query engine, stats calculator, strict JSON backup serializer
+  - `lib/data` — Drift database schema, generated code, transactional repository
+  - `lib/state` — reactive `BrewLogController` + `BrewLogScope`
+  - `lib/theme` — locked palette (`BrewColors`) and Material 3 theme (`BrewTheme`)
+  - `lib/widgets` — Phosphor icon shim, animated primitives, hand-painted charts/illustrations, badges, reusable cards
+  - `lib/screens` — 15 screens covering splash, onboarding, shell, home, beans, brews, methods/equipment, recipes, stats, settings, and licences
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Design Summary
+
+- **Palette**: Espresso `#2B1B12`, Caramel `#C07A3E` (fills/rings/charts only), Caramel Deep `#8A4F1D` (text), Latte `#E9DCC8`, Cream `#F7EFE3`, Ink `#2E211A`, Sage `#6B7F59` (fills/rings), Sage Deep `#4A5C3B` (text), Berry `#8E3B46`.
+- **Typography**: Bundled **Lora** (display/headlines) and **Work Sans** (body/UI).
+- **Icons**: Bundled **Phosphor** TTFs (Regular/Bold/Fill/Duotone) via a local Flutter 3.50-compatible shim (`lib/widgets/phosphor_shim.dart`). Zero Material `Icons.` usages; no `cupertino_icons`.
+- **Illustrations**: Hand-painted with Flutter `CustomPainter` in the locked palette.
+
+## Build & Verify
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test -j 1
+```
+
+Release APKs are built via GitHub Actions (`.github/workflows/release-apk.yml`) using Temurin JDK 21 and Flutter 3.50.4.
+
+## Licences
+
+- **Lora** — SIL Open Font License 1.1 (`assets/licenses/OFL_Lora.txt`)
+- **Work Sans** — SIL Open Font License 1.1 (`assets/licenses/OFL_WorkSans.txt`)
+- **Phosphor Icons** — MIT License (`assets/licenses/LICENSE_Phosphor.txt`)
