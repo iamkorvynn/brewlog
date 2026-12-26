@@ -21,6 +21,7 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
 - **Freshness & storage**: Per-bean degassing curve and peak-window status driven by effective age — frozen days are discounted, so a bag frozen at peak stays near peak after thawing. Freeze/thaw/opened/vacuum-seal events log with optional portion grams.
 - **Reorder forecast**: Learns grams-per-day pace per bean from the last 60 days of doses (recency-weighted), then shows days left, reorder-by dates with delivery lead time, suggested order sizes, and a low-stock threshold slider persisted in preferences.
 - **Cost per cup**: Dose × price-per-gram analytics split by bean, method, and month, with stock value, 30-day spend projection, cheapest/priciest beans, and honest exclusion of unpriced brews.
+- **Recipe versions & A/B experiments**: Snapshot a recipe before tweaking it and see field-by-field diffs (dose, ratio, temp, grind, time) between versions; record A/B experiments with one changed variable, hypothesis, per-variant ratings, and an automatic verdict.
 - **Animations throughout**: Animated cup/steam splash, 3-step onboarding with parallax art and morphing indicators, shared-axis page transitions, staggered card entrances, press-scale feedback, spring star ratings, animated ratio/counter tweens, freshness ring sweep, and animated CustomPainter charts (respecting reduced-motion preferences).
 
 ## Architecture & Stack
