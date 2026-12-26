@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/logic/reminder_digest.dart';
 import '../domain/logic/unit_converter.dart';
 import '../state/brewlog_controller.dart';
 import '../theme/brew_colors.dart';
@@ -13,6 +14,7 @@ import '../widgets/phosphor_shim.dart';
 import 'add_edit_bean_screen.dart';
 import 'add_edit_brew_screen.dart';
 import 'bean_detail_screen.dart';
+import 'lab/digest_screen.dart';
 import 'brew_detail_screen.dart';
 import 'methods_equipment_screen.dart';
 import 'settings_screen.dart';
@@ -20,10 +22,7 @@ import 'settings_screen.dart';
 /// Dashboard home screen with animated counters, freshness alerts,
 /// brews-per-method chart, and recent brew history.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.onJumpToTab,
-  });
+  const HomeScreen({super.key, required this.onJumpToTab});
 
   final ValueChanged<int> onJumpToTab;
 
@@ -58,9 +57,9 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Settings',
-            onPressed: () => Navigator.of(context).push(
-              BrewPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(BrewPageRoute<void>(builder: (_) => const SettingsScreen())),
             icon: const PhosphorIcon(PhosphorIconsRegular.gear),
           ),
           const SizedBox(width: 4),
@@ -70,8 +69,7 @@ class HomeScreen extends StatelessWidget {
           ? EmptyStateView(
               illustration: BrewIllustrationKind.beans,
               title: 'Your coffee bar is empty',
-              message:
-                  'Add your first bag of beans to start tracking freshness windows, recipes, and daily brews.',
+              message: 'Add your first bag of beans to start tracking freshness windows, recipes, and daily brews.',
               actionLabel: 'Add your first beans',
               actionIcon: PhosphorIconsBold.plus,
               onAction: () => Navigator.of(context).push(
@@ -89,6 +87,7 @@ class HomeScreen extends StatelessWidget {
                 104,
               ),
               children: [
+                _DigestHomeCard(controller: controller),
                 FadeSlideEntrance(
                   child: Row(
                     children: [
@@ -133,19 +132,22 @@ class HomeScreen extends StatelessWidget {
                         child: StatTile(
                           label: 'Avg rating',
                           icon: PhosphorIconsRegular.star,
-                          accentColor:
-                              isDark ? BrewColors.darkBerry : BrewColors.berry,
+                          accentColor: isDark
+                              ? BrewColors.darkBerry
+                              : BrewColors.berry,
                           valueWidget: stats.overallAvgRating == null
                               ? Text(
                                   '—',
-                                  style:
-                                      Theme.of(context).textTheme.displayMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayMedium,
                                 )
                               : AnimatedDoubleCounter(
                                   value: stats.overallAvgRating!,
                                   formatter: (v) => v.toStringAsFixed(1),
-                                  style:
-                                      Theme.of(context).textTheme.displayMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayMedium,
                                 ),
                           subtitle: 'Out of 5.0',
                           onTap: () => onJumpToTab(4),
@@ -156,8 +158,9 @@ class HomeScreen extends StatelessWidget {
                         child: StatTile(
                           label: 'Remaining',
                           icon: PhosphorIconsDuotone.scales,
-                          accentColor:
-                              isDark ? BrewColors.darkSage : BrewColors.sage,
+                          accentColor: isDark
+                              ? BrewColors.darkSage
+                              : BrewColors.sage,
                           valueWidget: AnimatedDoubleCounter(
                             value: stats.totalRemainingGrams,
                             formatter: (g) => UnitConverter.formatWeight(
@@ -201,10 +204,11 @@ class HomeScreen extends StatelessWidget {
                                 padding: const EdgeInsets.all(14),
                                 decoration: BrewTheme.cardDecoration(
                                   context,
-                                  borderColor: (isDark
-                                          ? BrewColors.darkBerry
-                                          : BrewColors.berry)
-                                      .withValues(alpha: 0.35),
+                                  borderColor:
+                                      (isDark
+                                              ? BrewColors.darkBerry
+                                              : BrewColors.berry)
+                                          .withValues(alpha: 0.35),
                                 ),
                                 child: Row(
                                   children: [
@@ -290,8 +294,9 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       SectionHeader(
                         title: 'Recent brews',
-                        actionLabel:
-                            controller.brews.isEmpty ? null : 'View all',
+                        actionLabel: controller.brews.isEmpty
+                            ? null
+                            : 'View all',
                         onAction: controller.brews.isEmpty
                             ? null
                             : () => onJumpToTab(2),
@@ -339,8 +344,8 @@ class HomeScreen extends StatelessWidget {
                                       BrewDetailScreen(brewId: brew.id),
                                 ),
                               ),
-                              onToggleFavourite: () => controller
-                                  .toggleBrewFavourite(
+                              onToggleFavourite: () =>
+                                  controller.toggleBrewFavourite(
                                     brew.id,
                                     !brew.isFavourite,
                                   ),
@@ -352,6 +357,72 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+    );
+  }
+}
+
+/// Home-screen digest summary: top reminder items, tap opens the Lab digest.
+class _DigestHomeCard extends StatelessWidget {
+  const _DigestHomeCard({required this.controller});
+
+  final BrewLogController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = ReminderDigest.compose(
+      preferences: controller.preferences,
+      beans: controller.beans,
+      brews: controller.brews,
+      maintenanceTasks: controller.maintenanceTasks,
+      storageEvents: controller.storageEvents,
+      wishlistItems: controller.wishlistItems,
+    );
+    if (items.isEmpty) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FadeSlideEntrance(
+        child: BouncyPress(
+          onTap: () => Navigator.of(context)
+              .push(BrewPageRoute<void>(builder: (_) => const DigestScreen())),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BrewTheme.cardDecoration(context),
+            child: Row(
+              children: [
+                PhosphorIcon(
+                  PhosphorIconsRegular.bell,
+                  size: 24,
+                  color: isDark
+                      ? BrewColors.darkCaramel
+                      : BrewColors.caramelDeep,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Digest: ${items.length} '
+                        '${items.length == 1 ? 'item' : 'items'} need attention',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        items.take(2).map((i) => i.title).join(' · '),
+                        style: Theme.of(context).textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const PhosphorIcon(PhosphorIconsRegular.caretRight, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
