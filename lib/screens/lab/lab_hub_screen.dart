@@ -11,6 +11,7 @@ import 'tasting_screen.dart';
 import 'water_screen.dart';
 import 'timer_screen.dart';
 import 'storage_screen.dart';
+import 'forecast_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -99,6 +100,17 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.storageEvents.isEmpty
               ? null
               : '${controller.storageEvents.length} events',
+        ),
+      ],
+      'Plan & care': [
+        LabModuleEntry(
+          title: 'Reorder forecast',
+          subtitle: 'Consumption pace, days left, reorder dates',
+          icon: PhosphorIconsRegular.trendUp,
+          builder: (_) => const ForecastScreen(),
+          badge: controller.activeBeans.isEmpty
+              ? null
+              : '${controller.activeBeans.length} active bags',
         ),
       ],
     };
