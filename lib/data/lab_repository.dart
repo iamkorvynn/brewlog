@@ -521,4 +521,257 @@ class LabRepository {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
+
+  // --- RecipeVersion ---
+  Future<List<lab.RecipeVersion>> getAllRecipeVersions() async {
+    final rows = await (database.select(
+      database.recipeVersions,
+    )..orderBy([(t) => OrderingTerm.desc(t.versionNumber)])).get();
+    return rows.map(_mapRecipeVersion).toList(growable: false);
+  }
+
+  Future<int> addRecipeVersion(lab.RecipeVersion record) => database
+      .into(database.recipeVersions)
+      .insert(_companionRecipeVersion(record));
+
+  Future<void> updateRecipeVersion(lab.RecipeVersion record) async {
+    await (database.update(database.recipeVersions)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionRecipeVersion(record));
+  }
+
+  Future<void> deleteRecipeVersion(int id) async {
+    await (database.delete(
+      database.recipeVersions,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.RecipeVersionsCompanion _companionRecipeVersion(
+    lab.RecipeVersion record,
+  ) => db.RecipeVersionsCompanion(
+    recipeId: Value(record.recipeId),
+    versionNumber: Value(record.versionNumber),
+    doseGrams: Value(record.doseGrams),
+    yieldGrams: Value(record.yieldGrams),
+    waterTempC: Value(record.waterTempC),
+    grindSetting: Value(record.grindSetting),
+    brewTimeSeconds: Value(record.brewTimeSeconds),
+    changeSummary: Value(record.changeSummary),
+    notes: Value(record.notes),
+    createdAt: Value(record.createdAt),
+  );
+
+  lab.RecipeVersion _mapRecipeVersion(db.RecipeVersion row) =>
+      lab.RecipeVersion(
+        id: row.id,
+        recipeId: row.recipeId,
+        versionNumber: row.versionNumber,
+        doseGrams: row.doseGrams,
+        yieldGrams: row.yieldGrams,
+        waterTempC: row.waterTempC,
+        grindSetting: row.grindSetting,
+        brewTimeSeconds: row.brewTimeSeconds,
+        changeSummary: row.changeSummary,
+        notes: row.notes,
+        createdAt: row.createdAt,
+      );
+
+  // --- ExperimentNote ---
+  Future<List<lab.ExperimentNote>> getAllExperimentNotes() async {
+    final rows = await (database.select(
+      database.experimentNotes,
+    )..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])).get();
+    return rows.map(_mapExperimentNote).toList(growable: false);
+  }
+
+  Future<int> addExperimentNote(lab.ExperimentNote record) => database
+      .into(database.experimentNotes)
+      .insert(_companionExperimentNote(record));
+
+  Future<void> updateExperimentNote(lab.ExperimentNote record) async {
+    await (database.update(database.experimentNotes)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionExperimentNote(record));
+  }
+
+  Future<void> deleteExperimentNote(int id) async {
+    await (database.delete(
+      database.experimentNotes,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.ExperimentNotesCompanion _companionExperimentNote(
+    lab.ExperimentNote record,
+  ) => db.ExperimentNotesCompanion(
+    name: Value(record.name),
+    recipeId: Value(record.recipeId),
+    variable: Value(record.variable),
+    hypothesis: Value(record.hypothesis),
+    variantA: Value(record.variantA),
+    variantB: Value(record.variantB),
+    resultNotes: Value(record.resultNotes),
+    winner: Value(record.winner),
+    ratingA: Value(record.ratingA),
+    ratingB: Value(record.ratingB),
+    createdAt: Value(record.createdAt),
+    updatedAt: Value(record.updatedAt),
+  );
+
+  lab.ExperimentNote _mapExperimentNote(db.ExperimentNote row) =>
+      lab.ExperimentNote(
+        id: row.id,
+        name: row.name,
+        recipeId: row.recipeId,
+        variable: row.variable,
+        hypothesis: row.hypothesis,
+        variantA: row.variantA,
+        variantB: row.variantB,
+        resultNotes: row.resultNotes,
+        winner: row.winner,
+        ratingA: row.ratingA,
+        ratingB: row.ratingB,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  // --- SavedFilter ---
+  Future<List<lab.SavedFilter>> getAllSavedFilters() async {
+    final rows = await (database.select(
+      database.savedFilters,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
+    return rows.map(_mapSavedFilter).toList(growable: false);
+  }
+
+  Future<int> addSavedFilter(lab.SavedFilter record) => database
+      .into(database.savedFilters)
+      .insert(_companionSavedFilter(record));
+
+  Future<void> updateSavedFilter(lab.SavedFilter record) async {
+    await (database.update(database.savedFilters)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionSavedFilter(record));
+  }
+
+  Future<void> deleteSavedFilter(int id) async {
+    await (database.delete(
+      database.savedFilters,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.SavedFiltersCompanion _companionSavedFilter(lab.SavedFilter record) =>
+      db.SavedFiltersCompanion(
+        name: Value(record.name),
+        scope: Value(record.scope),
+        queryText: Value(record.queryText),
+        minRating: Value(record.minRating),
+        favouritesOnly: Value(record.favouritesOnly),
+        roastLevel: Value(record.roastLevel),
+        freshness: Value(record.freshness),
+        sortOrder: Value(record.sortOrder),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.SavedFilter _mapSavedFilter(db.SavedFilter row) => lab.SavedFilter(
+    id: row.id,
+    name: row.name,
+    scope: row.scope,
+    queryText: row.queryText,
+    minRating: row.minRating,
+    favouritesOnly: row.favouritesOnly,
+    roastLevel: row.roastLevel,
+    freshness: row.freshness,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  // --- BrewPhoto ---
+  Future<List<lab.BrewPhoto>> getAllBrewPhotos() async {
+    final rows = await (database.select(
+      database.brewPhotos,
+    )..orderBy([(t) => OrderingTerm.desc(t.takenAt)])).get();
+    return rows.map(_mapBrewPhoto).toList(growable: false);
+  }
+
+  Future<int> addBrewPhoto(lab.BrewPhoto record) =>
+      database.into(database.brewPhotos).insert(_companionBrewPhoto(record));
+
+  Future<void> updateBrewPhoto(lab.BrewPhoto record) async {
+    await (database.update(
+      database.brewPhotos,
+    )..where((t) => t.id.equals(record.id))).write(_companionBrewPhoto(record));
+  }
+
+  Future<void> deleteBrewPhoto(int id) async {
+    await (database.delete(
+      database.brewPhotos,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.BrewPhotosCompanion _companionBrewPhoto(lab.BrewPhoto record) =>
+      db.BrewPhotosCompanion(
+        brewId: Value(record.brewId),
+        beanId: Value(record.beanId),
+        photoPath: Value(record.photoPath),
+        caption: Value(record.caption),
+        takenAt: Value(record.takenAt),
+        createdAt: Value(record.createdAt),
+      );
+
+  lab.BrewPhoto _mapBrewPhoto(db.BrewPhoto row) => lab.BrewPhoto(
+    id: row.id,
+    brewId: row.brewId,
+    beanId: row.beanId,
+    photoPath: row.photoPath,
+    caption: row.caption,
+    takenAt: row.takenAt,
+    createdAt: row.createdAt,
+  );
+
+  // --- BackupSnapshot ---
+  Future<List<lab.BackupSnapshot>> getAllBackupSnapshots() async {
+    final rows = await (database.select(
+      database.backupSnapshots,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+    return rows.map(_mapBackupSnapshot).toList(growable: false);
+  }
+
+  Future<int> addBackupSnapshot(lab.BackupSnapshot record) => database
+      .into(database.backupSnapshots)
+      .insert(_companionBackupSnapshot(record));
+
+  Future<void> updateBackupSnapshot(lab.BackupSnapshot record) async {
+    await (database.update(database.backupSnapshots)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionBackupSnapshot(record));
+  }
+
+  Future<void> deleteBackupSnapshot(int id) async {
+    await (database.delete(
+      database.backupSnapshots,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.BackupSnapshotsCompanion _companionBackupSnapshot(
+    lab.BackupSnapshot record,
+  ) => db.BackupSnapshotsCompanion(
+    label: Value(record.label),
+    schemaVersion: Value(record.schemaVersion),
+    payloadJson: Value(record.payloadJson),
+    checksum: Value(record.checksum),
+    sizeBytes: Value(record.sizeBytes),
+    createdAt: Value(record.createdAt),
+  );
+
+  lab.BackupSnapshot _mapBackupSnapshot(db.BackupSnapshot row) =>
+      lab.BackupSnapshot(
+        id: row.id,
+        label: row.label,
+        schemaVersion: row.schemaVersion,
+        payloadJson: row.payloadJson,
+        checksum: row.checksum,
+        sizeBytes: row.sizeBytes,
+        createdAt: row.createdAt,
+      );
 }
