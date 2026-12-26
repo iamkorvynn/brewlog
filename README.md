@@ -24,6 +24,7 @@ Offline-first coffee brewing tracker built with Flutter, Material 3, and Drift/S
 - **Recipe versions & A/B experiments**: Snapshot a recipe before tweaking it and see field-by-field diffs (dose, ratio, temp, grind, time) between versions; record A/B experiments with one changed variable, hypothesis, per-variant ratings, and an automatic verdict.
 - **Maintenance & descale**: Recurring care schedules per equipment (descale, backflush, burr check, filter change...) with overdue/due-soon states, one-tap completion that reschedules, snooze/pause, and water-hardness descale interval hints.
 - **Wishlist & roasters**: Prioritized café/beans/gear wishlist with kind filters, estimated spend, and done/reopen, plus a searchable roaster directory with ratings and visited marks.
+- **Reminder digest**: One daily summary composing overdue maintenance, reorder/low-stock alerts, peak-window freshness nudges, and the top wishlist wish — with persisted enable/hour/alert-window preferences, a notification-style preview, and a home-dashboard summary card.
 - **Animations throughout**: Animated cup/steam splash, 3-step onboarding with parallax art and morphing indicators, shared-axis page transitions, staggered card entrances, press-scale feedback, spring star ratings, animated ratio/counter tweens, freshness ring sweep, and animated CustomPainter charts (respecting reduced-motion preferences).
 
 ## Architecture & Stack
