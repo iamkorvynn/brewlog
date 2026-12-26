@@ -9,6 +9,7 @@ import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_brew_screen.dart';
 import 'brew_detail_screen.dart';
+import 'lab/tasting_screen.dart';
 
 /// Brews log screen with search, method/bean/rating/favourite filters, sort
 /// sheet, repeat-brew action, and honest empty states.
@@ -133,13 +134,21 @@ class _BrewsScreenState extends State<BrewsScreen> {
       methodsById: methodsById,
     );
 
-    final selectedBeanName =
-        _query.beanId == null ? null : beansById[_query.beanId]?.name;
+    final selectedBeanName = _query.beanId == null
+        ? null
+        : beansById[_query.beanId]?.name;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Brews'),
         actions: [
+          IconButton(
+            tooltip: 'Tasting wheel',
+            onPressed: () => Navigator.of(
+              context,
+            ).push(BrewPageRoute<void>(builder: (_) => const TastingScreen())),
+            icon: const PhosphorIcon(PhosphorIconsRegular.sparkle),
+          ),
           IconButton(
             tooltip: 'Sort brews',
             onPressed: _openSortSheet,
@@ -162,8 +171,7 @@ class _BrewsScreenState extends State<BrewsScreen> {
           ? EmptyStateView(
               illustration: BrewIllustrationKind.pourOver,
               title: 'No brews logged yet',
-              message:
-                  'Record dose, yield, grind, temperature, and tasting notes to dial in every cup.',
+              message: 'Record dose, yield, grind, temperature, and tasting notes to dial in every cup.',
               actionLabel: 'Log your first brew',
               onAction: () => Navigator.of(context).push(
                 BrewPageRoute<void>(
@@ -192,8 +200,10 @@ class _BrewsScreenState extends State<BrewsScreen> {
                           size: 20,
                         ),
                       ),
-                      prefixIconConstraints:
-                          const BoxConstraints(minWidth: 40, minHeight: 20),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 20,
+                      ),
                       suffixIcon: _query.text.isNotEmpty
                           ? IconButton(
                               onPressed: () {
@@ -245,7 +255,9 @@ class _BrewsScreenState extends State<BrewsScreen> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
-                            label: Text('${minR.toStringAsFixed(minR % 1 == 0 ? 0 : 1)}+ ★'),
+                            label: Text(
+                              '${minR.toStringAsFixed(minR % 1 == 0 ? 0 : 1)}+ ★',
+                            ),
                             selected: selected,
                             onSelected: (on) => setState(
                               () => _query = _query.copyWith(
@@ -279,8 +291,7 @@ class _BrewsScreenState extends State<BrewsScreen> {
                       ? EmptyStateView(
                           illustration: BrewIllustrationKind.pourOver,
                           title: 'No matching brews',
-                          message:
-                              'Try loosening your search terms or clearing active filters.',
+                          message: 'Try loosening your search terms or clearing active filters.',
                           actionLabel: 'Clear filters',
                           actionIcon: PhosphorIconsRegular.x,
                           onAction: _clearFilters,
@@ -322,9 +333,9 @@ class _BrewsScreenState extends State<BrewsScreen> {
                                   ),
                                   onToggleFavourite: () =>
                                       controller.toggleBrewFavourite(
-                                    brew.id,
-                                    !brew.isFavourite,
-                                  ),
+                                        brew.id,
+                                        !brew.isFavourite,
+                                      ),
                                 ),
                               ),
                             );
