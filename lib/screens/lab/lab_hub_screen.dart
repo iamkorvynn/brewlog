@@ -44,8 +44,29 @@ class LabModuleEntry {
 
 /// Brew Lab hub: dialling-in, tasting, planning, and insight modules,
 /// grouped so the workbench stays scannable as it grows.
-class LabHubScreen extends StatelessWidget {
+class LabHubScreen extends StatefulWidget {
   const LabHubScreen({super.key});
+
+  @override
+  State<LabHubScreen> createState() => _LabHubScreenState();
+}
+
+class _LabHubScreenState extends State<LabHubScreen> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  bool _matches(LabModuleEntry entry) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return entry.title.toLowerCase().contains(q) ||
+        entry.subtitle.toLowerCase().contains(q);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +221,12 @@ class LabHubScreen extends StatelessWidget {
       ],
     };
 
+    final visibleSections = <String, List<LabModuleEntry>>{
+      for (final section in sections.entries)
+        if (section.value.where(_matches).isNotEmpty)
+          section.key: section.value.where(_matches).toList(),
+    };
+
     return Scaffold(
       appBar: AppBar(title: const Text('Brew Lab')),
       body: !controller.isLoaded
@@ -214,7 +241,24 @@ class LabHubScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
-                for (final section in sections.entries) ...[
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _search,
+                  decoration: labInputDecoration(
+                    'Search lab modules',
+                    hint: 'timer, water, cost…',
+                    icon: PhosphorIconsRegular.magnifyingGlass,
+                  ),
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+                if (visibleSections.isEmpty)
+                  const LabEmptyState(
+                    icon: PhosphorIconsRegular.magnifyingGlass,
+                    title: 'No modules match',
+                    message:
+                        'Try “timer”, “water”, “cost”, or clear the search.',
+                  ),
+                for (final section in visibleSections.entries) ...[
                   const SizedBox(height: 22),
                   EyebrowLabel(section.key),
                   const SizedBox(height: 10),
