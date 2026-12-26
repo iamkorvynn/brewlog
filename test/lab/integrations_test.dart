@@ -3,7 +3,6 @@ import 'package:brewlog/domain/models/lab_records.dart';
 import 'package:brewlog/screens/bean_detail_screen.dart';
 import 'package:brewlog/screens/home_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'lab_harness.dart';
 
