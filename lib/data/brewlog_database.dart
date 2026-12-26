@@ -305,6 +305,85 @@ class RoasterEntries extends Table {
   DateTimeColumn get updatedAt => dateTime()();
 }
 
+/// Immutable snapshot of a recipe at a version number. Starts empty; never seeded.
+class RecipeVersions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get recipeId =>
+      integer().references(BrewRecipes, #id, onDelete: KeyAction.cascade)();
+  IntColumn get versionNumber => integer()();
+  RealColumn get doseGrams => real()();
+  RealColumn get yieldGrams => real()();
+  RealColumn get waterTempC => real().nullable()();
+  TextColumn get grindSetting => text().nullable()();
+  IntColumn get brewTimeSeconds => integer().nullable()();
+  TextColumn get changeSummary => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// A/B brewing experiment with hypothesis and verdict. Starts empty; never seeded.
+class ExperimentNotes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  IntColumn get recipeId => integer()
+      .references(BrewRecipes, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get variable => text().withLength(min: 1, max: 120)()();
+  TextColumn get hypothesis => text().nullable()();
+  TextColumn get variantA => text().withLength(min: 1, max: 120)()();
+  TextColumn get variantB => text().withLength(min: 1, max: 120)()();
+  TextColumn get resultNotes => text().nullable()();
+  TextColumn get winner => text().nullable()();
+  RealColumn get ratingA => real().nullable()();
+  RealColumn get ratingB => real().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Named, reusable beans/brews filter preset. Starts empty; never seeded.
+class SavedFilters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get scope => text()
+      .withLength(min: 1, max: 120)()
+      .withDefault(const Constant('brews'))();
+  TextColumn get queryText => text().nullable()();
+  RealColumn get minRating => real().nullable()();
+  BoolColumn get favouritesOnly =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get roastLevel => text().nullable()();
+  TextColumn get freshness => text().nullable()();
+  TextColumn get sortOrder => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Photo attached to a brew or bean for the photo timeline. Starts empty; never seeded.
+class BrewPhotos extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get brewId => integer()
+      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get beanId => integer()
+      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get photoPath => text()();
+  TextColumn get caption => text().nullable()();
+  DateTimeColumn get takenAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Versioned, checksummed in-app backup payload snapshot. Starts empty; never seeded.
+class BackupSnapshots extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get label => text().withLength(min: 1, max: 120)()();
+  IntColumn get schemaVersion => integer()();
+  TextColumn get payloadJson => text()();
+  TextColumn get checksum => text()();
+  IntColumn get sizeBytes => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 /// Local SQLite database powered by Drift with foreign keys enforced.
 @DriftDatabase(
   tables: [
