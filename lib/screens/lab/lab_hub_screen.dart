@@ -13,6 +13,7 @@ import 'timer_screen.dart';
 import 'storage_screen.dart';
 import 'forecast_screen.dart';
 import 'cost_screen.dart';
+import 'recipe_versions_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -80,6 +81,15 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.timerSteps.isEmpty
               ? null
               : '${controller.timerSteps.length} steps',
+        ),
+        LabModuleEntry(
+          title: 'Versions & experiments',
+          subtitle: 'Recipe snapshots, diffs, A/B notes',
+          icon: PhosphorIconsRegular.flask,
+          builder: (_) => const RecipeVersionsScreen(),
+          badge: controller.experimentNotes.isEmpty
+              ? null
+              : '${controller.experimentNotes.length} experiments',
         ),
       ],
       'Taste & beans': [
