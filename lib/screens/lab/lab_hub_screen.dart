@@ -6,6 +6,7 @@ import '../../theme/brew_theme.dart';
 import '../../widgets/animated_primitives.dart';
 import '../../widgets/phosphor_shim.dart';
 import 'extraction_screen.dart';
+import 'grinder_screen.dart';
 
 /// One Brew Lab module entry on the hub.
 class LabModuleEntry {
@@ -44,6 +45,16 @@ class LabHubScreen extends StatelessWidget {
           badge: controller.extractionReadings.isEmpty
               ? null
               : '${controller.extractionReadings.length} readings',
+        ),
+        LabModuleEntry(
+          title: 'Grinder settings',
+          subtitle: 'Dial-in log, trends, best setting per bean',
+          icon: PhosphorIconsRegular.slidersHorizontal,
+          builder: (_) => const GrinderScreen(),
+          badge: controller.grinderSettingLogs.isEmpty
+              ? null
+              : '${controller.grinderSettingLogs.length} '
+                    '${controller.grinderSettingLogs.length == 1 ? 'log' : 'logs'}',
         ),
       ],
     };
