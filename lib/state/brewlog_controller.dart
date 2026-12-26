@@ -3,18 +3,24 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/brewlog_repository.dart';
+import '../data/lab_repository.dart';
 import '../domain/logic/backup_serializer.dart';
 import '../domain/logic/stats_calculator.dart';
 import '../domain/models/app_preferences.dart';
 import '../domain/models/brew_records.dart';
+import '../domain/models/lab_records.dart';
 
 /// Reactive controller mirroring Drift streams into memory for snappy UI updates.
 class BrewLogController extends ChangeNotifier {
-  BrewLogController(this.repository) {
+  BrewLogController(this.repository) : lab = LabRepository(repository.db) {
     _startSubscriptions();
+    refreshLab();
   }
 
   final BrewLogRepository repository;
+
+  /// Lab-module repository sharing the same Drift database.
+  final LabRepository lab;
 
   final List<StreamSubscription<Object?>> _subs = [];
   bool _disposed = false;
@@ -42,6 +48,38 @@ class BrewLogController extends ChangeNotifier {
 
   List<EquipmentItem> _equipment = const [];
   List<EquipmentItem> get equipment => _equipment;
+
+  // --- BrewLog Lab slices (schema v2) ---
+  List<ExtractionReading> _extractionReadings = const [];
+  List<ExtractionReading> get extractionReadings => _extractionReadings;
+  List<GrinderSettingLog> _grinderSettingLogs = const [];
+  List<GrinderSettingLog> get grinderSettingLogs => _grinderSettingLogs;
+  List<WaterRecipe> _waterRecipes = const [];
+  List<WaterRecipe> get waterRecipes => _waterRecipes;
+  List<TimerStep> _timerSteps = const [];
+  List<TimerStep> get timerSteps => _timerSteps;
+  List<TimerLap> _timerLaps = const [];
+  List<TimerLap> get timerLaps => _timerLaps;
+  List<FlavourEntry> _flavourEntries = const [];
+  List<FlavourEntry> get flavourEntries => _flavourEntries;
+  List<StorageEvent> _storageEvents = const [];
+  List<StorageEvent> get storageEvents => _storageEvents;
+  List<MaintenanceTask> _maintenanceTasks = const [];
+  List<MaintenanceTask> get maintenanceTasks => _maintenanceTasks;
+  List<WishlistItem> _wishlistItems = const [];
+  List<WishlistItem> get wishlistItems => _wishlistItems;
+  List<RoasterEntry> _roasterEntries = const [];
+  List<RoasterEntry> get roasterEntries => _roasterEntries;
+  List<RecipeVersion> _recipeVersions = const [];
+  List<RecipeVersion> get recipeVersions => _recipeVersions;
+  List<ExperimentNote> _experimentNotes = const [];
+  List<ExperimentNote> get experimentNotes => _experimentNotes;
+  List<SavedFilter> _savedFilters = const [];
+  List<SavedFilter> get savedFilters => _savedFilters;
+  List<BrewPhoto> _brewPhotos = const [];
+  List<BrewPhoto> get brewPhotos => _brewPhotos;
+  List<BackupSnapshot> _backupSnapshots = const [];
+  List<BackupSnapshot> get backupSnapshots => _backupSnapshots;
 
   ThemeMode get themeMode {
     switch (_preferences.themePref) {
@@ -150,6 +188,44 @@ class BrewLogController extends ChangeNotifier {
     _recipes = results[4] as List<BrewRecipe>;
     _equipment = results[5] as List<EquipmentItem>;
     _isLoaded = true;
+    _notify();
+    await refreshLab();
+  }
+
+  /// Reloads every Lab slice from SQLite.
+  Future<void> refreshLab() async {
+    final results = await Future.wait([
+      lab.getAllExtractionReadings(),
+      lab.getAllGrinderSettingLogs(),
+      lab.getAllWaterRecipes(),
+      lab.getAllTimerSteps(),
+      lab.getAllTimerLaps(),
+      lab.getAllFlavourEntries(),
+      lab.getAllStorageEvents(),
+      lab.getAllMaintenanceTasks(),
+      lab.getAllWishlistItems(),
+      lab.getAllRoasterEntries(),
+      lab.getAllRecipeVersions(),
+      lab.getAllExperimentNotes(),
+      lab.getAllSavedFilters(),
+      lab.getAllBrewPhotos(),
+      lab.getAllBackupSnapshots(),
+    ]);
+    _extractionReadings = results[0] as List<ExtractionReading>;
+    _grinderSettingLogs = results[1] as List<GrinderSettingLog>;
+    _waterRecipes = results[2] as List<WaterRecipe>;
+    _timerSteps = results[3] as List<TimerStep>;
+    _timerLaps = results[4] as List<TimerLap>;
+    _flavourEntries = results[5] as List<FlavourEntry>;
+    _storageEvents = results[6] as List<StorageEvent>;
+    _maintenanceTasks = results[7] as List<MaintenanceTask>;
+    _wishlistItems = results[8] as List<WishlistItem>;
+    _roasterEntries = results[9] as List<RoasterEntry>;
+    _recipeVersions = results[10] as List<RecipeVersion>;
+    _experimentNotes = results[11] as List<ExperimentNote>;
+    _savedFilters = results[12] as List<SavedFilter>;
+    _brewPhotos = results[13] as List<BrewPhoto>;
+    _backupSnapshots = results[14] as List<BackupSnapshot>;
     _notify();
   }
 

@@ -273,7 +273,7 @@ class LabRepository {
   );
 
   // --- FlavourEntry ---
-  Future<List<lab.FlavourEntry>> getAllFlavourEntrys() async {
+  Future<List<lab.FlavourEntry>> getAllFlavourEntries() async {
     final rows = await (database.select(
       database.flavourEntries,
     )..orderBy([(t) => OrderingTerm.desc(t.tastedAt)])).get();
@@ -475,7 +475,7 @@ class LabRepository {
   );
 
   // --- RoasterEntry ---
-  Future<List<lab.RoasterEntry>> getAllRoasterEntrys() async {
+  Future<List<lab.RoasterEntry>> getAllRoasterEntries() async {
     final rows = await (database.select(
       database.roasterEntries,
     )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
