@@ -1,0 +1,274 @@
+import 'package:drift/drift.dart';
+
+import '../domain/models/lab_records.dart' as lab;
+import 'brewlog_database.dart' as db;
+
+/// CRUD access for BrewLog Lab records (schema v2 tables).
+///
+/// Translates Drift rows to immutable domain records. Callers pass a record
+/// with a placeholder id (0) to `add*`; the database assigns the real id.
+class LabRepository {
+  LabRepository(this.database);
+
+  final db.BrewLogDatabase database;
+
+  // --- ExtractionReading ---
+  Future<List<lab.ExtractionReading>> getAllExtractionReadings() async {
+    final rows = await (database.select(
+      database.extractionReadings,
+    )..orderBy([(t) => OrderingTerm.desc(t.measuredAt)])).get();
+    return rows.map(_mapExtractionReading).toList(growable: false);
+  }
+
+  Future<int> addExtractionReading(lab.ExtractionReading record) => database
+      .into(database.extractionReadings)
+      .insert(_companionExtractionReading(record));
+
+  Future<void> updateExtractionReading(lab.ExtractionReading record) async {
+    await (database.update(database.extractionReadings)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionExtractionReading(record));
+  }
+
+  Future<void> deleteExtractionReading(int id) async {
+    await (database.delete(
+      database.extractionReadings,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.ExtractionReadingsCompanion _companionExtractionReading(
+    lab.ExtractionReading record,
+  ) => db.ExtractionReadingsCompanion(
+    brewId: Value(record.brewId),
+    beanId: Value(record.beanId),
+    measuredAt: Value(record.measuredAt),
+    doseGrams: Value(record.doseGrams),
+    yieldGrams: Value(record.yieldGrams),
+    tdsPercent: Value(record.tdsPercent),
+    waterTempC: Value(record.waterTempC),
+    grindSetting: Value(record.grindSetting),
+    notes: Value(record.notes),
+    createdAt: Value(record.createdAt),
+    updatedAt: Value(record.updatedAt),
+  );
+
+  lab.ExtractionReading _mapExtractionReading(db.ExtractionReading row) =>
+      lab.ExtractionReading(
+        id: row.id,
+        brewId: row.brewId,
+        beanId: row.beanId,
+        measuredAt: row.measuredAt,
+        doseGrams: row.doseGrams,
+        yieldGrams: row.yieldGrams,
+        tdsPercent: row.tdsPercent,
+        waterTempC: row.waterTempC,
+        grindSetting: row.grindSetting,
+        notes: row.notes,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  // --- GrinderSettingLog ---
+  Future<List<lab.GrinderSettingLog>> getAllGrinderSettingLogs() async {
+    final rows = await (database.select(
+      database.grinderSettingLogs,
+    )..orderBy([(t) => OrderingTerm.desc(t.loggedAt)])).get();
+    return rows.map(_mapGrinderSettingLog).toList(growable: false);
+  }
+
+  Future<int> addGrinderSettingLog(lab.GrinderSettingLog record) => database
+      .into(database.grinderSettingLogs)
+      .insert(_companionGrinderSettingLog(record));
+
+  Future<void> updateGrinderSettingLog(lab.GrinderSettingLog record) async {
+    await (database.update(database.grinderSettingLogs)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionGrinderSettingLog(record));
+  }
+
+  Future<void> deleteGrinderSettingLog(int id) async {
+    await (database.delete(
+      database.grinderSettingLogs,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.GrinderSettingLogsCompanion _companionGrinderSettingLog(
+    lab.GrinderSettingLog record,
+  ) => db.GrinderSettingLogsCompanion(
+    beanId: Value(record.beanId),
+    methodId: Value(record.methodId),
+    equipmentId: Value(record.equipmentId),
+    settingLabel: Value(record.settingLabel),
+    settingValue: Value(record.settingValue),
+    dialedIn: Value(record.dialedIn),
+    rating: Value(record.rating),
+    notes: Value(record.notes),
+    loggedAt: Value(record.loggedAt),
+    createdAt: Value(record.createdAt),
+    updatedAt: Value(record.updatedAt),
+  );
+
+  lab.GrinderSettingLog _mapGrinderSettingLog(db.GrinderSettingLog row) =>
+      lab.GrinderSettingLog(
+        id: row.id,
+        beanId: row.beanId,
+        methodId: row.methodId,
+        equipmentId: row.equipmentId,
+        settingLabel: row.settingLabel,
+        settingValue: row.settingValue,
+        dialedIn: row.dialedIn,
+        rating: row.rating,
+        notes: row.notes,
+        loggedAt: row.loggedAt,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      );
+
+  // --- WaterRecipe ---
+  Future<List<lab.WaterRecipe>> getAllWaterRecipes() async {
+    final rows = await (database.select(
+      database.waterRecipes,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
+    return rows.map(_mapWaterRecipe).toList(growable: false);
+  }
+
+  Future<int> addWaterRecipe(lab.WaterRecipe record) => database
+      .into(database.waterRecipes)
+      .insert(_companionWaterRecipe(record));
+
+  Future<void> updateWaterRecipe(lab.WaterRecipe record) async {
+    await (database.update(database.waterRecipes)
+          ..where((t) => t.id.equals(record.id)))
+        .write(_companionWaterRecipe(record));
+  }
+
+  Future<void> deleteWaterRecipe(int id) async {
+    await (database.delete(
+      database.waterRecipes,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.WaterRecipesCompanion _companionWaterRecipe(lab.WaterRecipe record) =>
+      db.WaterRecipesCompanion(
+        name: Value(record.name),
+        volumeMl: Value(record.volumeMl),
+        epsomGrams: Value(record.epsomGrams),
+        gypsumGrams: Value(record.gypsumGrams),
+        bakingSodaGrams: Value(record.bakingSodaGrams),
+        calciumChlorideGrams: Value(record.calciumChlorideGrams),
+        magnesiumChlorideGrams: Value(record.magnesiumChlorideGrams),
+        potassiumBicarbonateGrams: Value(record.potassiumBicarbonateGrams),
+        notes: Value(record.notes),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.WaterRecipe _mapWaterRecipe(db.WaterRecipe row) => lab.WaterRecipe(
+    id: row.id,
+    name: row.name,
+    volumeMl: row.volumeMl,
+    epsomGrams: row.epsomGrams,
+    gypsumGrams: row.gypsumGrams,
+    bakingSodaGrams: row.bakingSodaGrams,
+    calciumChlorideGrams: row.calciumChlorideGrams,
+    magnesiumChlorideGrams: row.magnesiumChlorideGrams,
+    potassiumBicarbonateGrams: row.potassiumBicarbonateGrams,
+    notes: row.notes,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  // --- TimerStep ---
+  Future<List<lab.TimerStep>> getAllTimerSteps() async {
+    final rows = await (database.select(
+      database.timerSteps,
+    )..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
+    return rows.map(_mapTimerStep).toList(growable: false);
+  }
+
+  Future<int> addTimerStep(lab.TimerStep record) =>
+      database.into(database.timerSteps).insert(_companionTimerStep(record));
+
+  Future<void> updateTimerStep(lab.TimerStep record) async {
+    await (database.update(
+      database.timerSteps,
+    )..where((t) => t.id.equals(record.id))).write(_companionTimerStep(record));
+  }
+
+  Future<void> deleteTimerStep(int id) async {
+    await (database.delete(
+      database.timerSteps,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.TimerStepsCompanion _companionTimerStep(lab.TimerStep record) =>
+      db.TimerStepsCompanion(
+        methodId: Value(record.methodId),
+        recipeId: Value(record.recipeId),
+        title: Value(record.title),
+        instruction: Value(record.instruction),
+        durationSeconds: Value(record.durationSeconds),
+        targetWaterGrams: Value(record.targetWaterGrams),
+        sortOrder: Value(record.sortOrder),
+        createdAt: Value(record.createdAt),
+        updatedAt: Value(record.updatedAt),
+      );
+
+  lab.TimerStep _mapTimerStep(db.TimerStep row) => lab.TimerStep(
+    id: row.id,
+    methodId: row.methodId,
+    recipeId: row.recipeId,
+    title: row.title,
+    instruction: row.instruction,
+    durationSeconds: row.durationSeconds,
+    targetWaterGrams: row.targetWaterGrams,
+    sortOrder: row.sortOrder,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+
+  // --- TimerLap ---
+  Future<List<lab.TimerLap>> getAllTimerLaps() async {
+    final rows = await (database.select(
+      database.timerLaps,
+    )..orderBy([(t) => OrderingTerm.desc(t.recordedAt)])).get();
+    return rows.map(_mapTimerLap).toList(growable: false);
+  }
+
+  Future<int> addTimerLap(lab.TimerLap record) =>
+      database.into(database.timerLaps).insert(_companionTimerLap(record));
+
+  Future<void> updateTimerLap(lab.TimerLap record) async {
+    await (database.update(
+      database.timerLaps,
+    )..where((t) => t.id.equals(record.id))).write(_companionTimerLap(record));
+  }
+
+  Future<void> deleteTimerLap(int id) async {
+    await (database.delete(
+      database.timerLaps,
+    )..where((t) => t.id.equals(id))).go();
+  }
+
+  db.TimerLapsCompanion _companionTimerLap(lab.TimerLap record) =>
+      db.TimerLapsCompanion(
+        brewId: Value(record.brewId),
+        sessionLabel: Value(record.sessionLabel),
+        stepTitle: Value(record.stepTitle),
+        splitSeconds: Value(record.splitSeconds),
+        totalSeconds: Value(record.totalSeconds),
+        recordedAt: Value(record.recordedAt),
+        createdAt: Value(record.createdAt),
+      );
+
+  lab.TimerLap _mapTimerLap(db.TimerLap row) => lab.TimerLap(
+    id: row.id,
+    brewId: row.brewId,
+    sessionLabel: row.sessionLabel,
+    stepTitle: row.stepTitle,
+    splitSeconds: row.splitSeconds,
+    totalSeconds: row.totalSeconds,
+    recordedAt: row.recordedAt,
+    createdAt: row.createdAt,
+  );
+}
