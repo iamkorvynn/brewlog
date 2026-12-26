@@ -116,4 +116,161 @@ void main() {
       expect(advice, contains('exceeds'));
     });
   });
+
+  group('WaterChemistry scaling, blending, presets & validation', () {
+    test('scaleToVolume scales salts proportionally keeping ppm constant', () {
+      final now = DateTime(2026, 12, 26);
+      final base = WaterRecipe(
+        id: 1,
+        name: '1L batch',
+        volumeMl: 1000,
+        epsomGrams: 0.1,
+        gypsumGrams: 0.05,
+        bakingSodaGrams: 0.04,
+        calciumChlorideGrams: 0.02,
+        magnesiumChlorideGrams: 0.03,
+        potassiumBicarbonateGrams: 0.01,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final scaled = WaterChemistry.scaleToVolume(base, 2500);
+      expect(scaled.volumeMl, 2500);
+      expect(scaled.epsomGrams, closeTo(0.25, 1e-9));
+      expect(scaled.gypsumGrams, closeTo(0.125, 1e-9));
+      expect(scaled.bakingSodaGrams, closeTo(0.1, 1e-9));
+      expect(scaled.calciumChlorideGrams, closeTo(0.05, 1e-9));
+      expect(scaled.magnesiumChlorideGrams, closeTo(0.075, 1e-9));
+      expect(scaled.potassiumBicarbonateGrams, closeTo(0.025, 1e-9));
+
+      final p1 = WaterChemistry.analyzeRecipe(base);
+      final p2 = WaterChemistry.analyzeRecipe(scaled);
+      expect(p2.totalHardnessGhPpm, closeTo(p1.totalHardnessGhPpm, 1e-6));
+      expect(p2.alkalinityKhPpm, closeTo(p1.alkalinityKhPpm, 1e-6));
+      expect(p2.estimatedTdsPpm, closeTo(p1.estimatedTdsPpm, 1e-6));
+    });
+
+    test('scaleToVolume returns original recipe on non-positive volumes', () {
+      final now = DateTime(2026, 12, 26);
+      final base = WaterRecipe(
+        id: 1,
+        name: 'Bad target',
+        volumeMl: 1000,
+        epsomGrams: 0.1,
+        createdAt: now,
+        updatedAt: now,
+      );
+      expect(WaterChemistry.scaleToVolume(base, 0).epsomGrams, 0.1);
+      expect(WaterChemistry.scaleToVolume(base, -500).volumeMl, 1000);
+    });
+
+    test('blendToTargetTds computes exact mixing volumes', () {
+      final blend = WaterChemistry.blendToTargetTds(
+        waterATdsPpm: 0,
+        waterBTdsPpm: 200,
+        targetTdsPpm: 50,
+        totalVolumeMl: 1000,
+      );
+      expect(blend, isNotNull);
+      expect(blend!.volumeAMl, closeTo(750, 1e-6));
+      expect(blend.volumeBMl, closeTo(250, 1e-6));
+      expect(blend.fractionA, closeTo(0.75, 1e-6));
+      expect(blend.fractionB, closeTo(0.25, 1e-6));
+      expect(blend.resultingTdsPpm, closeTo(50, 1e-6));
+    });
+
+    test('blendToTargetTds works when water A has higher TDS than B', () {
+      final blend = WaterChemistry.blendToTargetTds(
+        waterATdsPpm: 300,
+        waterBTdsPpm: 100,
+        targetTdsPpm: 150,
+        totalVolumeMl: 800,
+      );
+      expect(blend, isNotNull);
+      expect(blend!.volumeAMl, closeTo(200, 1e-6));
+      expect(blend.volumeBMl, closeTo(600, 1e-6));
+    });
+
+    test('blendToTargetTds rejects unreachable targets and bad inputs', () {
+      expect(
+        WaterChemistry.blendToTargetTds(
+          waterATdsPpm: 50,
+          waterBTdsPpm: 150,
+          targetTdsPpm: 200,
+          totalVolumeMl: 1000,
+        ),
+        isNull,
+      );
+      expect(
+        WaterChemistry.blendToTargetTds(
+          waterATdsPpm: 100,
+          waterBTdsPpm: 100,
+          targetTdsPpm: 120,
+          totalVolumeMl: 1000,
+        ),
+        isNull,
+      );
+      expect(
+        WaterChemistry.blendToTargetTds(
+          waterATdsPpm: 0,
+          waterBTdsPpm: 100,
+          targetTdsPpm: 50,
+          totalVolumeMl: 0,
+        ),
+        isNull,
+      );
+    });
+
+    test('blendToTargetTds handles identical source waters matching target', () {
+      final blend = WaterChemistry.blendToTargetTds(
+        waterATdsPpm: 80,
+        waterBTdsPpm: 80,
+        targetTdsPpm: 80,
+        totalVolumeMl: 500,
+      );
+      expect(blend, isNotNull);
+      expect(blend!.volumeAMl, closeTo(250, 1e-6));
+      expect(blend.volumeBMl, closeTo(250, 1e-6));
+    });
+
+    test('reference target presets round-trip back to target GH/KH', () {
+      for (final preset in WaterChemistry.referenceProfiles) {
+        final salts = preset.saltsForVolume(1500);
+        final profile = WaterChemistry.analyze(
+          volumeMl: 1500,
+          epsomGrams: salts.epsomGrams,
+          gypsumGrams: salts.gypsumGrams,
+          bakingSodaGrams: salts.bakingSodaGrams,
+          calciumChlorideGrams: salts.calciumChlorideGrams,
+          magnesiumChlorideGrams: salts.magnesiumChlorideGrams,
+          potassiumBicarbonateGrams: salts.potassiumBicarbonateGrams,
+        );
+        expect(profile.magnesiumHardnessPpm, closeTo(preset.targetMgGhPpm, 0.1));
+        expect(profile.calciumHardnessPpm, closeTo(preset.targetCaGhPpm, 0.1));
+        expect(profile.alkalinityKhPpm, closeTo(preset.targetKhPpm, 0.1));
+      }
+    });
+
+    test('validate accepts valid input and rejects blank name or negatives', () {
+      expect(
+        WaterChemistry.validate(
+          name: 'Daily filter',
+          volumeMl: 1000,
+          epsomGrams: 0.1,
+        ),
+        isNull,
+      );
+      expect(
+        WaterChemistry.validate(name: '   ', volumeMl: 1000),
+        contains('recipe name'),
+      );
+      expect(
+        WaterChemistry.validate(name: 'Test', volumeMl: 0),
+        contains('volume'),
+      );
+      expect(
+        WaterChemistry.validate(name: 'Test', volumeMl: 1000, gypsumGrams: -1),
+        contains('Gypsum'),
+      );
+    });
+  });
 }
