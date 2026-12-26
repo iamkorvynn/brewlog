@@ -15,6 +15,7 @@ import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_brew_screen.dart';
 import 'brew_detail_screen.dart';
+import 'lab/recipe_versions_screen.dart';
 
 /// Saved favourite recipes with brew-from-recipe prefill, create/edit/delete,
 /// and a list of favourited brew sessions.
@@ -47,7 +48,10 @@ class RecipesScreen extends StatelessWidget {
     final tempCtrl = TextEditingController(
       text: existing?.waterTempC == null
           ? ''
-          : UnitConverter.formatTempValue(existing!.waterTempC!, prefs.tempUnit),
+          : UnitConverter.formatTempValue(
+              existing!.waterTempC!,
+              prefs.tempUnit,
+            ),
     );
     final grindCtrl = TextEditingController(text: existing?.grindSetting ?? '');
     final timeCtrl = TextEditingController(
@@ -95,7 +99,8 @@ class RecipesScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int?>(
-                    initialValue: controller.methods.any((m) => m.id == methodId)
+                    initialValue:
+                        controller.methods.any((m) => m.id == methodId)
                         ? methodId
                         : null,
                     decoration: const InputDecoration(
@@ -161,10 +166,10 @@ class RecipesScreen extends StatelessWidget {
                           ),
                           validator: (v) =>
                               BrewValidators.optionalPositiveDouble(
-                            v,
-                            field: 'Temp',
-                            max: 250,
-                          ),
+                                v,
+                                field: 'Temp',
+                                max: 250,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -190,9 +195,7 @@ class RecipesScreen extends StatelessWidget {
                   TextFormField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Notes'),
                   ),
                   const SizedBox(height: 18),
                   FilledButton(
@@ -260,6 +263,13 @@ class RecipesScreen extends StatelessWidget {
         title: const Text('Recipes'),
         actions: [
           IconButton(
+            tooltip: 'Versions and experiments',
+            onPressed: () => Navigator.of(context).push(
+              BrewPageRoute<void>(builder: (_) => const RecipeVersionsScreen()),
+            ),
+            icon: const PhosphorIcon(PhosphorIconsRegular.flask),
+          ),
+          IconButton(
             tooltip: 'Add recipe',
             onPressed: () => _openRecipeSheet(context),
             icon: const PhosphorIcon(PhosphorIconsBold.plus),
@@ -271,8 +281,7 @@ class RecipesScreen extends StatelessWidget {
           ? EmptyStateView(
               illustration: BrewIllustrationKind.tasting,
               title: 'No saved recipes yet',
-              message:
-                  'Save your favourite brews as reusable recipes, or create a recipe directly to prefill future sessions.',
+              message: 'Save your favourite brews as reusable recipes, or create a recipe directly to prefill future sessions.',
               actionLabel: 'Create a recipe',
               onAction: () => _openRecipeSheet(context),
             )
@@ -356,8 +365,7 @@ class RecipesScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   FilledButton.icon(
-                                    onPressed: () =>
-                                        Navigator.of(context).push(
+                                    onPressed: () => Navigator.of(context).push(
                                       BrewPageRoute<void>(
                                         builder: (_) => AddEditBrewScreen(
                                           fromRecipe: recipe,
@@ -392,12 +400,12 @@ class RecipesScreen extends StatelessWidget {
                                       final ok = await showConfirmDialog(
                                         context,
                                         title: 'Delete ${recipe.name}?',
-                                        message:
-                                            'This permanently removes this saved recipe.',
+                                        message: 'This permanently removes this saved recipe.',
                                       );
                                       if (ok) {
-                                        await controller
-                                            .deleteRecipe(recipe.id);
+                                        await controller.deleteRecipe(
+                                          recipe.id,
+                                        );
                                       }
                                     },
                                     icon: const PhosphorIcon(
@@ -416,9 +424,7 @@ class RecipesScreen extends StatelessWidget {
                 ],
                 if (favBrews.isNotEmpty) ...[
                   if (recipes.isNotEmpty) const SizedBox(height: 12),
-                  SectionHeader(
-                    title: 'Favourite brews (${favBrews.length})',
-                  ),
+                  SectionHeader(title: 'Favourite brews (${favBrews.length})'),
                   const SizedBox(height: 8),
                   ...favBrews.map((brew) {
                     return Padding(
