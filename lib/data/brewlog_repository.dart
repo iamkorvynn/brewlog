@@ -781,7 +781,8 @@ class BrewLogRepository {
   }
 
   Future<void> _deleteAllRecordsTx() async {
-    await db.delete(db.backupSnapshots).go();
+    // Backup snapshots intentionally survive clear-all: they are the
+    // rollback path if clearing was a mistake.
     await db.delete(db.brewPhotos).go();
     await db.delete(db.savedFilters).go();
     await db.delete(db.experimentNotes).go();

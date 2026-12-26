@@ -56,17 +56,12 @@ void main() {
     await harness.controller.clearAllData();
     await harness.controller.refresh();
     expect(harness.controller.beans, isEmpty);
-    // Snapshots survive clear-all? clearAllData wipes lab incl snapshots;
-    // restore via repository snapshot fetched before clear is not possible,
-    // so verify checksum path with a fresh snapshot instead.
-    expect(snapshotId, greaterThan(0));
-    await harness.controller.createBean(
-      const BeanDraft(name: 'Second', bagSizeGrams: 250, remainingGrams: 250),
-    );
-    await harness.controller.createBackupSnapshot('second');
-    final snapshot = harness.controller.backupSnapshots.first;
+    // Snapshots survive clear-all as the rollback path.
+    expect(harness.controller.backupSnapshots, hasLength(1));
+    final snapshot = harness.controller.backupSnapshots.single;
+    expect(snapshot.id, snapshotId);
     await harness.controller.restoreBackupSnapshot(snapshot);
-    expect(harness.controller.beans.single.name, 'Second');
+    expect(harness.controller.beans.single.name, 'Snap Bean');
   });
 
   testWidgets('export screen shows CSV rows and snapshot empty state', (
