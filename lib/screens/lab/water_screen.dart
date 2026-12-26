@@ -28,6 +28,7 @@ class _WaterScreenState extends State<WaterScreen> {
   final _magnesiumChloride = TextEditingController();
   final _potassiumBicarbonate = TextEditingController();
   final _notes = TextEditingController();
+  final _scaleTarget = TextEditingController(text: '2000');
 
   int? _editingId;
   DateTime? _editingCreatedAt;
@@ -45,6 +46,7 @@ class _WaterScreenState extends State<WaterScreen> {
       _magnesiumChloride,
       _potassiumBicarbonate,
       _notes,
+      _scaleTarget,
     ]) {
       c.dispose();
     }
@@ -115,6 +117,61 @@ class _WaterScreenState extends State<WaterScreen> {
       _potassiumBicarbonate.clear();
       _notes.clear();
       _error = null;
+    });
+  }
+
+  void _loadRecipe(WaterRecipe recipe) {
+    setState(() {
+      _editingId = recipe.id;
+      _editingCreatedAt = recipe.createdAt;
+      _name.text = recipe.name;
+      _volume.text = recipe.volumeMl == recipe.volumeMl.roundToDouble()
+          ? recipe.volumeMl.toStringAsFixed(0)
+          : recipe.volumeMl.toStringAsFixed(1);
+      _epsom.text = _formatGrams(recipe.epsomGrams);
+      _gypsum.text = _formatGrams(recipe.gypsumGrams);
+      _bakingSoda.text = _formatGrams(recipe.bakingSodaGrams);
+      _calciumChloride.text = _formatGrams(recipe.calciumChlorideGrams);
+      _magnesiumChloride.text = _formatGrams(recipe.magnesiumChlorideGrams);
+      _potassiumBicarbonate.text = _formatGrams(
+        recipe.potassiumBicarbonateGrams,
+      );
+      _notes.text = recipe.notes ?? '';
+      _error = null;
+    });
+  }
+
+  void _applyScale() {
+    final target = parsePositiveDouble(_scaleTarget.text);
+    final currentVol = parsePositiveDouble(_volume.text);
+    if (target == null || currentVol == null) return;
+    final now = DateTime.now();
+    final current = WaterRecipe(
+      id: 0,
+      name: _name.text,
+      volumeMl: currentVol,
+      epsomGrams: _saltValue(_epsom),
+      gypsumGrams: _saltValue(_gypsum),
+      bakingSodaGrams: _saltValue(_bakingSoda),
+      calciumChlorideGrams: _saltValue(_calciumChloride),
+      magnesiumChlorideGrams: _saltValue(_magnesiumChloride),
+      potassiumBicarbonateGrams: _saltValue(_potassiumBicarbonate),
+      createdAt: now,
+      updatedAt: now,
+    );
+    final scaled = WaterChemistry.scaleToVolume(current, target);
+    setState(() {
+      _volume.text = target == target.roundToDouble()
+          ? target.toStringAsFixed(0)
+          : target.toStringAsFixed(1);
+      _epsom.text = _formatGrams(scaled.epsomGrams);
+      _gypsum.text = _formatGrams(scaled.gypsumGrams);
+      _bakingSoda.text = _formatGrams(scaled.bakingSodaGrams);
+      _calciumChloride.text = _formatGrams(scaled.calciumChlorideGrams);
+      _magnesiumChloride.text = _formatGrams(scaled.magnesiumChlorideGrams);
+      _potassiumBicarbonate.text = _formatGrams(
+        scaled.potassiumBicarbonateGrams,
+      );
     });
   }
 
@@ -521,8 +578,123 @@ class _WaterScreenState extends State<WaterScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          _scaleHelperCard(context),
+          const SizedBox(height: 16),
+          _savedRecipesCard(context, controller),
         ],
       ),
+    );
+  }
+
+  Widget _scaleHelperCard(BuildContext context) {
+    final target = parsePositiveDouble(_scaleTarget.text);
+    final currentVol = parsePositiveDouble(_volume.text);
+    final canScale = target != null && currentVol != null && target != currentVol;
+    final factor = (target != null && currentVol != null)
+        ? target / currentVol
+        : 1.0;
+
+    return LabSectionCard(
+      title: 'Scale to volume',
+      icon: PhosphorIconsRegular.repeat,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _scaleTarget,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: labInputDecoration(
+                    'Target volume',
+                    hint: '2000',
+                    suffix: 'mL',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.tonalIcon(
+                onPressed: canScale ? _applyScale : null,
+                icon: const PhosphorIcon(
+                  PhosphorIconsRegular.repeat,
+                  size: 18,
+                ),
+                label: Text('Scale ×${factor.toStringAsFixed(2)}'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Rescales every salt weight in the form proportionally while '
+            'keeping GH, KH, and TDS constant.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _savedRecipesCard(BuildContext context, BrewLogController controller) {
+    final recipes = controller.waterRecipes;
+    return LabSectionCard(
+      title: 'Saved recipes',
+      icon: PhosphorIconsRegular.clockCounterClockwise,
+      child: recipes.isEmpty
+          ? const LabEmptyState(
+              icon: PhosphorIconsRegular.drop,
+              title: 'No water recipes yet',
+              message:
+                  'Dial in a mineral profile above or tap a reference target, '
+                  'then save it here for quick reuse.',
+            )
+          : Column(
+              children: [
+                for (var i = 0; i < recipes.length; i++)
+                  _recipeTile(context, controller, recipes[i], i),
+              ],
+            ),
+    );
+  }
+
+  Widget _recipeTile(
+    BuildContext context,
+    BrewLogController controller,
+    WaterRecipe recipe,
+    int index,
+  ) {
+    final p = WaterChemistry.analyzeRecipe(recipe);
+    final subtitleParts = [
+      '${recipe.volumeMl.toStringAsFixed(0)} mL',
+      'GH ${p.totalHardnessGhPpm.toStringAsFixed(0)}',
+      'KH ${p.alkalinityKhPpm.toStringAsFixed(0)}',
+      'TDS ${p.estimatedTdsPpm.toStringAsFixed(0)} ppm',
+      if (recipe.notes != null) recipe.notes!,
+    ];
+    return LabRecordTile(
+      index: index,
+      icon: PhosphorIconsRegular.drop,
+      title: recipe.name,
+      subtitle: subtitleParts.join(' · '),
+      onTap: () => _loadRecipe(recipe),
+      trailing: IconButton(
+        tooltip: 'Load ${recipe.name}',
+        icon: const PhosphorIcon(
+          PhosphorIconsRegular.downloadSimple,
+          size: 19,
+        ),
+        onPressed: () => _loadRecipe(recipe),
+      ),
+      onDelete: () {
+        if (_editingId == recipe.id) {
+          _clearForm();
+        }
+        controller.deleteWaterRecipe(recipe.id);
+      },
     );
   }
 }
