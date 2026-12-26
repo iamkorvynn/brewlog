@@ -345,6 +345,295 @@ class BrewLogController extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // Lab mutations (each reloads its slice so UI stays in sync)
+  // ---------------------------------------------------------------------------
+
+  Future<int> addExtractionReading(ExtractionReading record) async {
+    final id = await lab.addExtractionReading(record);
+    _extractionReadings = await lab.getAllExtractionReadings();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateExtractionReading(ExtractionReading record) async {
+    await lab.updateExtractionReading(record);
+    _extractionReadings = await lab.getAllExtractionReadings();
+    _notify();
+  }
+
+  Future<void> deleteExtractionReading(int id) async {
+    await lab.deleteExtractionReading(id);
+    _extractionReadings = await lab.getAllExtractionReadings();
+    _notify();
+  }
+
+  Future<int> addGrinderSettingLog(GrinderSettingLog record) async {
+    final id = await lab.addGrinderSettingLog(record);
+    _grinderSettingLogs = await lab.getAllGrinderSettingLogs();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateGrinderSettingLog(GrinderSettingLog record) async {
+    await lab.updateGrinderSettingLog(record);
+    _grinderSettingLogs = await lab.getAllGrinderSettingLogs();
+    _notify();
+  }
+
+  Future<void> deleteGrinderSettingLog(int id) async {
+    await lab.deleteGrinderSettingLog(id);
+    _grinderSettingLogs = await lab.getAllGrinderSettingLogs();
+    _notify();
+  }
+
+  Future<int> addWaterRecipe(WaterRecipe record) async {
+    final id = await lab.addWaterRecipe(record);
+    _waterRecipes = await lab.getAllWaterRecipes();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateWaterRecipe(WaterRecipe record) async {
+    await lab.updateWaterRecipe(record);
+    _waterRecipes = await lab.getAllWaterRecipes();
+    _notify();
+  }
+
+  Future<void> deleteWaterRecipe(int id) async {
+    await lab.deleteWaterRecipe(id);
+    _waterRecipes = await lab.getAllWaterRecipes();
+    _notify();
+  }
+
+  Future<int> addTimerStep(TimerStep record) async {
+    final id = await lab.addTimerStep(record);
+    _timerSteps = await lab.getAllTimerSteps();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateTimerStep(TimerStep record) async {
+    await lab.updateTimerStep(record);
+    _timerSteps = await lab.getAllTimerSteps();
+    _notify();
+  }
+
+  Future<void> deleteTimerStep(int id) async {
+    await lab.deleteTimerStep(id);
+    _timerSteps = await lab.getAllTimerSteps();
+    _notify();
+  }
+
+  Future<int> addTimerLap(TimerLap record) async {
+    final id = await lab.addTimerLap(record);
+    _timerLaps = await lab.getAllTimerLaps();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateTimerLap(TimerLap record) async {
+    await lab.updateTimerLap(record);
+    _timerLaps = await lab.getAllTimerLaps();
+    _notify();
+  }
+
+  Future<void> deleteTimerLap(int id) async {
+    await lab.deleteTimerLap(id);
+    _timerLaps = await lab.getAllTimerLaps();
+    _notify();
+  }
+
+  Future<int> addFlavourEntry(FlavourEntry record) async {
+    final id = await lab.addFlavourEntry(record);
+    _flavourEntries = await lab.getAllFlavourEntries();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateFlavourEntry(FlavourEntry record) async {
+    await lab.updateFlavourEntry(record);
+    _flavourEntries = await lab.getAllFlavourEntries();
+    _notify();
+  }
+
+  Future<void> deleteFlavourEntry(int id) async {
+    await lab.deleteFlavourEntry(id);
+    _flavourEntries = await lab.getAllFlavourEntries();
+    _notify();
+  }
+
+  Future<int> addStorageEvent(StorageEvent record) async {
+    final id = await lab.addStorageEvent(record);
+    _storageEvents = await lab.getAllStorageEvents();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateStorageEvent(StorageEvent record) async {
+    await lab.updateStorageEvent(record);
+    _storageEvents = await lab.getAllStorageEvents();
+    _notify();
+  }
+
+  Future<void> deleteStorageEvent(int id) async {
+    await lab.deleteStorageEvent(id);
+    _storageEvents = await lab.getAllStorageEvents();
+    _notify();
+  }
+
+  Future<int> addMaintenanceTask(MaintenanceTask record) async {
+    final id = await lab.addMaintenanceTask(record);
+    _maintenanceTasks = await lab.getAllMaintenanceTasks();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateMaintenanceTask(MaintenanceTask record) async {
+    await lab.updateMaintenanceTask(record);
+    _maintenanceTasks = await lab.getAllMaintenanceTasks();
+    _notify();
+  }
+
+  Future<void> deleteMaintenanceTask(int id) async {
+    await lab.deleteMaintenanceTask(id);
+    _maintenanceTasks = await lab.getAllMaintenanceTasks();
+    _notify();
+  }
+
+  Future<int> addWishlistItem(WishlistItem record) async {
+    final id = await lab.addWishlistItem(record);
+    _wishlistItems = await lab.getAllWishlistItems();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateWishlistItem(WishlistItem record) async {
+    await lab.updateWishlistItem(record);
+    _wishlistItems = await lab.getAllWishlistItems();
+    _notify();
+  }
+
+  Future<void> deleteWishlistItem(int id) async {
+    await lab.deleteWishlistItem(id);
+    _wishlistItems = await lab.getAllWishlistItems();
+    _notify();
+  }
+
+  Future<int> addRoasterEntry(RoasterEntry record) async {
+    final id = await lab.addRoasterEntry(record);
+    _roasterEntries = await lab.getAllRoasterEntries();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateRoasterEntry(RoasterEntry record) async {
+    await lab.updateRoasterEntry(record);
+    _roasterEntries = await lab.getAllRoasterEntries();
+    _notify();
+  }
+
+  Future<void> deleteRoasterEntry(int id) async {
+    await lab.deleteRoasterEntry(id);
+    _roasterEntries = await lab.getAllRoasterEntries();
+    _notify();
+  }
+
+  Future<int> addRecipeVersion(RecipeVersion record) async {
+    final id = await lab.addRecipeVersion(record);
+    _recipeVersions = await lab.getAllRecipeVersions();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateRecipeVersion(RecipeVersion record) async {
+    await lab.updateRecipeVersion(record);
+    _recipeVersions = await lab.getAllRecipeVersions();
+    _notify();
+  }
+
+  Future<void> deleteRecipeVersion(int id) async {
+    await lab.deleteRecipeVersion(id);
+    _recipeVersions = await lab.getAllRecipeVersions();
+    _notify();
+  }
+
+  Future<int> addExperimentNote(ExperimentNote record) async {
+    final id = await lab.addExperimentNote(record);
+    _experimentNotes = await lab.getAllExperimentNotes();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateExperimentNote(ExperimentNote record) async {
+    await lab.updateExperimentNote(record);
+    _experimentNotes = await lab.getAllExperimentNotes();
+    _notify();
+  }
+
+  Future<void> deleteExperimentNote(int id) async {
+    await lab.deleteExperimentNote(id);
+    _experimentNotes = await lab.getAllExperimentNotes();
+    _notify();
+  }
+
+  Future<int> addSavedFilter(SavedFilter record) async {
+    final id = await lab.addSavedFilter(record);
+    _savedFilters = await lab.getAllSavedFilters();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateSavedFilter(SavedFilter record) async {
+    await lab.updateSavedFilter(record);
+    _savedFilters = await lab.getAllSavedFilters();
+    _notify();
+  }
+
+  Future<void> deleteSavedFilter(int id) async {
+    await lab.deleteSavedFilter(id);
+    _savedFilters = await lab.getAllSavedFilters();
+    _notify();
+  }
+
+  Future<int> addBrewPhoto(BrewPhoto record) async {
+    final id = await lab.addBrewPhoto(record);
+    _brewPhotos = await lab.getAllBrewPhotos();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateBrewPhoto(BrewPhoto record) async {
+    await lab.updateBrewPhoto(record);
+    _brewPhotos = await lab.getAllBrewPhotos();
+    _notify();
+  }
+
+  Future<void> deleteBrewPhoto(int id) async {
+    await lab.deleteBrewPhoto(id);
+    _brewPhotos = await lab.getAllBrewPhotos();
+    _notify();
+  }
+
+  Future<int> addBackupSnapshot(BackupSnapshot record) async {
+    final id = await lab.addBackupSnapshot(record);
+    _backupSnapshots = await lab.getAllBackupSnapshots();
+    _notify();
+    return id;
+  }
+
+  Future<void> updateBackupSnapshot(BackupSnapshot record) async {
+    await lab.updateBackupSnapshot(record);
+    _backupSnapshots = await lab.getAllBackupSnapshots();
+    _notify();
+  }
+
+  Future<void> deleteBackupSnapshot(int id) async {
+    await lab.deleteBackupSnapshot(id);
+    _backupSnapshots = await lab.getAllBackupSnapshots();
+    _notify();
+  }
+
+  // ---------------------------------------------------------------------------
   // Preferences & Backup
   // ---------------------------------------------------------------------------
 
@@ -382,6 +671,24 @@ class BrewLogController extends ChangeNotifier {
     await updatePreferences(
       _preferences.copyWith(notificationsEnabled: enabled),
     );
+  }
+
+  Future<void> setDigestEnabled(bool enabled) async {
+    await updatePreferences(_preferences.copyWith(digestEnabled: enabled));
+  }
+
+  Future<void> setDigestHour(int hour) async {
+    await updatePreferences(_preferences.copyWith(digestHour: hour));
+  }
+
+  Future<void> setLowStockThresholdGrams(double grams) async {
+    await updatePreferences(
+      _preferences.copyWith(lowStockThresholdGrams: grams),
+    );
+  }
+
+  Future<void> setFreshnessAlertDays(int days) async {
+    await updatePreferences(_preferences.copyWith(freshnessAlertDays: days));
   }
 
   Future<String> exportJson() => repository.exportJson();
