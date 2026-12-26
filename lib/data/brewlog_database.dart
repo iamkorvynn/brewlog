@@ -227,6 +227,84 @@ class TimerLaps extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// One tasted flavour descriptor with intensity, from the lexicon. Starts empty; never seeded.
+class FlavourEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get brewId => integer()
+      .references(BrewSessions, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  IntColumn get beanId => integer()
+      .references(CoffeeBeans, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get category => text().withLength(min: 1, max: 120)()();
+  TextColumn get descriptor => text().withLength(min: 1, max: 120)()();
+  RealColumn get intensity => real().withDefault(const Constant(3.0))();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get tastedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Bean storage event: opened, frozen, thawed, degassing note, etc. Starts empty; never seeded.
+class StorageEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get beanId =>
+      integer().references(CoffeeBeans, #id, onDelete: KeyAction.cascade)();
+  TextColumn get eventType => text().withLength(min: 1, max: 120)()();
+  DateTimeColumn get occurredAt => dateTime()();
+  RealColumn get grams => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Recurring equipment care task (descale, clean, burr check...). Starts empty; never seeded.
+class MaintenanceTasks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get equipmentId => integer()
+      .references(EquipmentItems, #id, onDelete: KeyAction.setNull)
+      .nullable()();
+  TextColumn get title => text().withLength(min: 1, max: 120)()();
+  TextColumn get taskType => text().withDefault(const Constant('clean'))();
+  IntColumn get intervalDays => integer().withDefault(const Constant(30))();
+  DateTimeColumn get lastDoneAt => dateTime().nullable()();
+  DateTimeColumn get nextDueAt => dateTime()();
+  IntColumn get completionCount => integer().withDefault(const Constant(0))();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Cafe, beans, or gear the user wants to try or buy. Starts empty; never seeded.
+class WishlistItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get kind => text()
+      .withLength(min: 1, max: 120)()
+      .withDefault(const Constant('beans'))();
+  TextColumn get roaster => text().nullable()();
+  TextColumn get location => text().nullable()();
+  IntColumn get priority => integer().withDefault(const Constant(3))();
+  RealColumn get estimatedPrice => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isDone => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+/// Roaster directory entry with visit/rating notes. Starts empty; never seeded.
+class RoasterEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 120)()();
+  TextColumn get location => text().nullable()();
+  TextColumn get website => text().nullable()();
+  RealColumn get rating => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get visited => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
 /// Local SQLite database powered by Drift with foreign keys enforced.
 @DriftDatabase(
   tables: [
