@@ -304,9 +304,7 @@ abstract final class WaterChemistry {
     }
 
     if (profile.estimatedTdsPpm > scaTdsMaxPpm) {
-      notes.add(
-        'Estimated TDS exceeds the 50–175 ppm reference range.',
-      );
+      notes.add('Estimated TDS exceeds the 50–175 ppm reference range.');
     }
     return notes.join(' ');
   }
@@ -375,8 +373,7 @@ abstract final class WaterChemistry {
       volumeAMl: totalVolumeMl * fractionA,
       volumeBMl: totalVolumeMl * clampedB,
       fractionA: fractionA,
-      resultingTdsPpm:
-          waterATdsPpm * fractionA + waterBTdsPpm * clampedB,
+      resultingTdsPpm: waterATdsPpm * fractionA + waterBTdsPpm * clampedB,
     );
   }
 

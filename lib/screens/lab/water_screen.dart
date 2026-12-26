@@ -98,7 +98,9 @@ class _WaterScreenState extends State<WaterScreen> {
       _bakingSoda.text = _formatGrams(salts.bakingSodaGrams);
       _calciumChloride.text = _formatGrams(salts.calciumChlorideGrams);
       _magnesiumChloride.text = _formatGrams(salts.magnesiumChlorideGrams);
-      _potassiumBicarbonate.text = _formatGrams(salts.potassiumBicarbonateGrams);
+      _potassiumBicarbonate.text = _formatGrams(
+        salts.potassiumBicarbonateGrams,
+      );
       _error = null;
     });
   }
@@ -499,11 +501,7 @@ class _WaterScreenState extends State<WaterScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _saltField(
-                        _epsom,
-                        'Epsom (MgSO4·7H2O)',
-                        '0.098',
-                      ),
+                      child: _saltField(_epsom, 'Epsom (MgSO4·7H2O)', '0.098'),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -590,7 +588,8 @@ class _WaterScreenState extends State<WaterScreen> {
   Widget _scaleHelperCard(BuildContext context) {
     final target = parsePositiveDouble(_scaleTarget.text);
     final currentVol = parsePositiveDouble(_volume.text);
-    final canScale = target != null && currentVol != null && target != currentVol;
+    final canScale =
+        target != null && currentVol != null && target != currentVol;
     final factor = (target != null && currentVol != null)
         ? target / currentVol
         : 1.0;
@@ -620,10 +619,7 @@ class _WaterScreenState extends State<WaterScreen> {
               const SizedBox(width: 12),
               FilledButton.tonalIcon(
                 onPressed: canScale ? _applyScale : null,
-                icon: const PhosphorIcon(
-                  PhosphorIconsRegular.repeat,
-                  size: 18,
-                ),
+                icon: const PhosphorIcon(PhosphorIconsRegular.repeat, size: 18),
                 label: Text('Scale ×${factor.toStringAsFixed(2)}'),
               ),
             ],
@@ -683,10 +679,7 @@ class _WaterScreenState extends State<WaterScreen> {
       onTap: () => _loadRecipe(recipe),
       trailing: IconButton(
         tooltip: 'Load ${recipe.name}',
-        icon: const PhosphorIcon(
-          PhosphorIconsRegular.downloadSimple,
-          size: 19,
-        ),
+        icon: const PhosphorIcon(PhosphorIconsRegular.downloadSimple, size: 19),
         onPressed: () => _loadRecipe(recipe),
       ),
       onDelete: () {

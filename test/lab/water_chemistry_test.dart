@@ -46,15 +46,18 @@ void main() {
       expect(p.alkalinityKhPpm, 0);
     });
 
-    test('magnesium chloride hexahydrate contributes Mg hardness and chloride', () {
-      final p = WaterChemistry.analyze(
-        volumeMl: 1000,
-        magnesiumChlorideGrams: 0.1,
-      );
-      expect(p.magnesiumHardnessPpm, closeTo(49.23, 0.05));
-      expect(p.chloridePpm, closeTo(34.87, 0.05));
-      expect(p.alkalinityKhPpm, 0);
-    });
+    test(
+      'magnesium chloride hexahydrate contributes Mg hardness and chloride',
+      () {
+        final p = WaterChemistry.analyze(
+          volumeMl: 1000,
+          magnesiumChlorideGrams: 0.1,
+        );
+        expect(p.magnesiumHardnessPpm, closeTo(49.23, 0.05));
+        expect(p.chloridePpm, closeTo(34.87, 0.05));
+        expect(p.alkalinityKhPpm, 0);
+      },
+    );
 
     test('baking soda (NaHCO3) contributes alkalinity KH and sodium', () {
       final p = WaterChemistry.analyze(volumeMl: 1000, bakingSodaGrams: 0.1);
@@ -220,17 +223,20 @@ void main() {
       );
     });
 
-    test('blendToTargetTds handles identical source waters matching target', () {
-      final blend = WaterChemistry.blendToTargetTds(
-        waterATdsPpm: 80,
-        waterBTdsPpm: 80,
-        targetTdsPpm: 80,
-        totalVolumeMl: 500,
-      );
-      expect(blend, isNotNull);
-      expect(blend!.volumeAMl, closeTo(250, 1e-6));
-      expect(blend.volumeBMl, closeTo(250, 1e-6));
-    });
+    test(
+      'blendToTargetTds handles identical source waters matching target',
+      () {
+        final blend = WaterChemistry.blendToTargetTds(
+          waterATdsPpm: 80,
+          waterBTdsPpm: 80,
+          targetTdsPpm: 80,
+          totalVolumeMl: 500,
+        );
+        expect(blend, isNotNull);
+        expect(blend!.volumeAMl, closeTo(250, 1e-6));
+        expect(blend.volumeBMl, closeTo(250, 1e-6));
+      },
+    );
 
     test('reference target presets round-trip back to target GH/KH', () {
       for (final preset in WaterChemistry.referenceProfiles) {
@@ -244,33 +250,43 @@ void main() {
           magnesiumChlorideGrams: salts.magnesiumChlorideGrams,
           potassiumBicarbonateGrams: salts.potassiumBicarbonateGrams,
         );
-        expect(profile.magnesiumHardnessPpm, closeTo(preset.targetMgGhPpm, 0.1));
+        expect(
+          profile.magnesiumHardnessPpm,
+          closeTo(preset.targetMgGhPpm, 0.1),
+        );
         expect(profile.calciumHardnessPpm, closeTo(preset.targetCaGhPpm, 0.1));
         expect(profile.alkalinityKhPpm, closeTo(preset.targetKhPpm, 0.1));
       }
     });
 
-    test('validate accepts valid input and rejects blank name or negatives', () {
-      expect(
-        WaterChemistry.validate(
-          name: 'Daily filter',
-          volumeMl: 1000,
-          epsomGrams: 0.1,
-        ),
-        isNull,
-      );
-      expect(
-        WaterChemistry.validate(name: '   ', volumeMl: 1000),
-        contains('recipe name'),
-      );
-      expect(
-        WaterChemistry.validate(name: 'Test', volumeMl: 0),
-        contains('volume'),
-      );
-      expect(
-        WaterChemistry.validate(name: 'Test', volumeMl: 1000, gypsumGrams: -1),
-        contains('Gypsum'),
-      );
-    });
+    test(
+      'validate accepts valid input and rejects blank name or negatives',
+      () {
+        expect(
+          WaterChemistry.validate(
+            name: 'Daily filter',
+            volumeMl: 1000,
+            epsomGrams: 0.1,
+          ),
+          isNull,
+        );
+        expect(
+          WaterChemistry.validate(name: '   ', volumeMl: 1000),
+          contains('recipe name'),
+        );
+        expect(
+          WaterChemistry.validate(name: 'Test', volumeMl: 0),
+          contains('volume'),
+        );
+        expect(
+          WaterChemistry.validate(
+            name: 'Test',
+            volumeMl: 1000,
+            gypsumGrams: -1,
+          ),
+          contains('Gypsum'),
+        );
+      },
+    );
   });
 }
