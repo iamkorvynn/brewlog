@@ -446,6 +446,113 @@ class _GrinderScreenState extends State<GrinderScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          _bestSettingsCard(context, controller, logs),
+          if (GrinderLogAnalyzer.ratingByBucket(logs)
+              .any((b) => b.averageRating != null)) ...[
+            const SizedBox(height: 16),
+            _ratingBucketsCard(context, logs),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _bestSettingsCard(
+    BuildContext context,
+    BrewLogController controller,
+    List<GrinderSettingLog> logs,
+  ) {
+    final groups = GrinderLogAnalyzer.bestSettingsByBeanAndMethod(logs);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LabSectionCard(
+      title: 'Best settings by bean',
+      icon: PhosphorIconsRegular.trophy,
+      child: groups.isEmpty
+          ? const LabEmptyState(
+              icon: PhosphorIconsRegular.coffeeBean,
+              title: 'No best settings yet',
+              message:
+                  'Link a log to a bean or method to track your highest-rated '
+                  'and dialed-in grind settings here.',
+            )
+          : Column(
+              children: [
+                for (var i = 0; i < groups.length; i++)
+                  _bestGroupTile(context, controller, groups[i], i, isDark),
+              ],
+            ),
+    );
+  }
+
+  Widget _bestGroupTile(
+    BuildContext context,
+    BrewLogController controller,
+    GrinderGroupBest group,
+    int index,
+    bool isDark,
+  ) {
+    final bean = controller.beanById(group.beanId);
+    final method = controller.methodById(group.methodId);
+    final best = group.best;
+    final scopeParts = [
+      if (bean != null) bean.name,
+      if (method != null) method.name,
+    ];
+    final scopeText = scopeParts.isEmpty
+        ? 'Deleted bean/method'
+        : scopeParts.join(' · ');
+    final details = [
+      if (best.rating != null) '${best.rating!.toStringAsFixed(1)}/5',
+      '${group.count} ${group.count == 1 ? 'log' : 'logs'}',
+      labDateLabel(best.loggedAt),
+    ];
+    return LabRecordTile(
+      index: index,
+      icon: best.dialedIn
+          ? PhosphorIconsRegular.checkCircle
+          : PhosphorIconsRegular.trophy,
+      title: '$scopeText — ${best.settingLabel}',
+      subtitle: details.join(' · '),
+      trailing: best.dialedIn
+          ? Chip(
+              label: const Text('Dialed in'),
+              visualDensity: VisualDensity.compact,
+              backgroundColor: isDark
+                  ? BrewColors.darkSageSoft
+                  : BrewColors.sageSoft,
+              labelStyle: TextStyle(
+                color: isDark ? BrewColors.darkSage : BrewColors.sageDeep,
+                fontWeight: FontWeight.w600,
+              ),
+            )
+          : null,
+    );
+  }
+
+  Widget _ratingBucketsCard(
+    BuildContext context,
+    List<GrinderSettingLog> logs,
+  ) {
+    final buckets = GrinderLogAnalyzer.ratingByBucket(logs)
+        .where((b) => b.averageRating != null)
+        .toList(growable: false);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return LabSectionCard(
+      title: 'Average rating by setting',
+      icon: PhosphorIconsRegular.chartBar,
+      child: Column(
+        children: [
+          for (final bucket in buckets)
+            LabBar(
+              label:
+                  '${bucket.label} (${bucket.count} ${bucket.count == 1 ? 'log' : 'logs'})',
+              fraction: (bucket.averageRating ?? 0) / 5.0,
+              valueLabel: '${bucket.averageRating!.toStringAsFixed(1)}/5',
+              color: bucket.dialedInCount > 0
+                  ? (isDark ? BrewColors.darkSage : BrewColors.sage)
+                  : (isDark ? BrewColors.darkCaramel : BrewColors.caramel),
+            ),
         ],
       ),
     );
