@@ -17,7 +17,12 @@ abstract final class FullBackup {
       hash ^= byte;
       hash = (hash * prime) & 0xFFFFFFFFFFFFFFFF;
     }
-    return hash.toUnsigned(64).toRadixString(16).padLeft(16, '0');
+    // Format hi/lo 32-bit halves: Dart ints are signed 64-bit, so a
+    // direct radix conversion can include a '-' sign (17 chars).
+    final hi = (hash >> 32) & 0xFFFFFFFF;
+    final lo = hash & 0xFFFFFFFF;
+    return hi.toRadixString(16).padLeft(8, '0') +
+        lo.toRadixString(16).padLeft(8, '0');
   }
 
   static bool verifyChecksum(String payload, String expected) =>
