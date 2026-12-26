@@ -453,3 +453,410 @@ class TimerLap {
     );
   }
 }
+
+/// One tasted flavour descriptor with intensity, from the lexicon.
+class FlavourEntry {
+  const FlavourEntry({
+    required this.id,
+    this.brewId,
+    this.beanId,
+    required this.category,
+    required this.descriptor,
+    this.intensity = 3,
+    this.notes,
+    required this.tastedAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final int? brewId;
+  final int? beanId;
+  final String category;
+  final String descriptor;
+  final double intensity;
+  final String? notes;
+  final DateTime tastedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  FlavourEntry copyWith({
+    int? id,
+    Object? brewId = labSentinel,
+    Object? beanId = labSentinel,
+    String? category,
+    String? descriptor,
+    double? intensity,
+    Object? notes = labSentinel,
+    DateTime? tastedAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return FlavourEntry(
+      id: id ?? this.id,
+      brewId: brewId == labSentinel ? this.brewId : brewId as int?,
+      beanId: beanId == labSentinel ? this.beanId : beanId as int?,
+      category: category ?? this.category,
+      descriptor: descriptor ?? this.descriptor,
+      intensity: intensity ?? this.intensity,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      tastedAt: tastedAt ?? this.tastedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'brewId': brewId,
+    'beanId': beanId,
+    'category': category,
+    'descriptor': descriptor,
+    'intensity': intensity,
+    'notes': notes,
+    'tastedAt': tastedAt.toIso8601String(),
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory FlavourEntry.fromJson(Map<String, Object?> json) {
+    return FlavourEntry(
+      id: json['id']! as int,
+      brewId: json['brewId'] as int?,
+      beanId: json['beanId'] as int?,
+      category: json['category']! as String,
+      descriptor: json['descriptor']! as String,
+      intensity: (json['intensity'] as num?)?.toDouble() ?? 3,
+      notes: json['notes'] as String?,
+      tastedAt: DateTime.parse(json['tastedAt']! as String),
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
+
+/// Bean storage event: opened, frozen, thawed, degassing note, etc.
+class StorageEvent {
+  const StorageEvent({
+    required this.id,
+    required this.beanId,
+    required this.eventType,
+    required this.occurredAt,
+    this.grams,
+    this.notes,
+    required this.createdAt,
+  });
+
+  final int id;
+  final int beanId;
+  final String eventType;
+  final DateTime occurredAt;
+  final double? grams;
+  final String? notes;
+  final DateTime createdAt;
+
+  StorageEvent copyWith({
+    int? id,
+    int? beanId,
+    String? eventType,
+    DateTime? occurredAt,
+    Object? grams = labSentinel,
+    Object? notes = labSentinel,
+    DateTime? createdAt,
+  }) {
+    return StorageEvent(
+      id: id ?? this.id,
+      beanId: beanId ?? this.beanId,
+      eventType: eventType ?? this.eventType,
+      occurredAt: occurredAt ?? this.occurredAt,
+      grams: grams == labSentinel ? this.grams : grams as double?,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'beanId': beanId,
+    'eventType': eventType,
+    'occurredAt': occurredAt.toIso8601String(),
+    'grams': grams,
+    'notes': notes,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory StorageEvent.fromJson(Map<String, Object?> json) {
+    return StorageEvent(
+      id: json['id']! as int,
+      beanId: json['beanId']! as int,
+      eventType: json['eventType']! as String,
+      occurredAt: DateTime.parse(json['occurredAt']! as String),
+      grams: (json['grams'] as num?)?.toDouble(),
+      notes: json['notes'] as String?,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+    );
+  }
+}
+
+/// Recurring equipment care task (descale, clean, burr check...).
+class MaintenanceTask {
+  const MaintenanceTask({
+    required this.id,
+    this.equipmentId,
+    required this.title,
+    this.taskType = 'clean',
+    this.intervalDays = 30,
+    this.lastDoneAt,
+    required this.nextDueAt,
+    this.completionCount = 0,
+    this.notes,
+    this.isActive = true,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final int? equipmentId;
+  final String title;
+  final String taskType;
+  final int intervalDays;
+  final DateTime? lastDoneAt;
+  final DateTime nextDueAt;
+  final int completionCount;
+  final String? notes;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  MaintenanceTask copyWith({
+    int? id,
+    Object? equipmentId = labSentinel,
+    String? title,
+    String? taskType,
+    int? intervalDays,
+    Object? lastDoneAt = labSentinel,
+    DateTime? nextDueAt,
+    int? completionCount,
+    Object? notes = labSentinel,
+    bool? isActive,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return MaintenanceTask(
+      id: id ?? this.id,
+      equipmentId: equipmentId == labSentinel
+          ? this.equipmentId
+          : equipmentId as int?,
+      title: title ?? this.title,
+      taskType: taskType ?? this.taskType,
+      intervalDays: intervalDays ?? this.intervalDays,
+      lastDoneAt: lastDoneAt == labSentinel
+          ? this.lastDoneAt
+          : lastDoneAt as DateTime?,
+      nextDueAt: nextDueAt ?? this.nextDueAt,
+      completionCount: completionCount ?? this.completionCount,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'equipmentId': equipmentId,
+    'title': title,
+    'taskType': taskType,
+    'intervalDays': intervalDays,
+    'lastDoneAt': lastDoneAt?.toIso8601String(),
+    'nextDueAt': nextDueAt.toIso8601String(),
+    'completionCount': completionCount,
+    'notes': notes,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory MaintenanceTask.fromJson(Map<String, Object?> json) {
+    return MaintenanceTask(
+      id: json['id']! as int,
+      equipmentId: json['equipmentId'] as int?,
+      title: json['title']! as String,
+      taskType: json['taskType'] as String? ?? 'clean',
+      intervalDays: json['intervalDays'] as int? ?? 30,
+      lastDoneAt: json['lastDoneAt'] == null
+          ? null
+          : DateTime.parse(json['lastDoneAt']! as String),
+      nextDueAt: DateTime.parse(json['nextDueAt']! as String),
+      completionCount: json['completionCount'] as int? ?? 0,
+      notes: json['notes'] as String?,
+      isActive: json['isActive'] as bool? ?? true,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
+
+/// Cafe, beans, or gear the user wants to try or buy.
+class WishlistItem {
+  const WishlistItem({
+    required this.id,
+    required this.name,
+    this.kind = 'beans',
+    this.roaster,
+    this.location,
+    this.priority = 3,
+    this.estimatedPrice,
+    this.notes,
+    this.isDone = false,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String name;
+  final String kind;
+  final String? roaster;
+  final String? location;
+  final int priority;
+  final double? estimatedPrice;
+  final String? notes;
+  final bool isDone;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  WishlistItem copyWith({
+    int? id,
+    String? name,
+    String? kind,
+    Object? roaster = labSentinel,
+    Object? location = labSentinel,
+    int? priority,
+    Object? estimatedPrice = labSentinel,
+    Object? notes = labSentinel,
+    bool? isDone,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return WishlistItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      kind: kind ?? this.kind,
+      roaster: roaster == labSentinel ? this.roaster : roaster as String?,
+      location: location == labSentinel ? this.location : location as String?,
+      priority: priority ?? this.priority,
+      estimatedPrice: estimatedPrice == labSentinel
+          ? this.estimatedPrice
+          : estimatedPrice as double?,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      isDone: isDone ?? this.isDone,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind,
+    'roaster': roaster,
+    'location': location,
+    'priority': priority,
+    'estimatedPrice': estimatedPrice,
+    'notes': notes,
+    'isDone': isDone,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory WishlistItem.fromJson(Map<String, Object?> json) {
+    return WishlistItem(
+      id: json['id']! as int,
+      name: json['name']! as String,
+      kind: json['kind'] as String? ?? 'beans',
+      roaster: json['roaster'] as String?,
+      location: json['location'] as String?,
+      priority: json['priority'] as int? ?? 3,
+      estimatedPrice: (json['estimatedPrice'] as num?)?.toDouble(),
+      notes: json['notes'] as String?,
+      isDone: json['isDone'] as bool? ?? false,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
+
+/// Roaster directory entry with visit/rating notes.
+class RoasterEntry {
+  const RoasterEntry({
+    required this.id,
+    required this.name,
+    this.location,
+    this.website,
+    this.rating,
+    this.notes,
+    this.visited = false,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String name;
+  final String? location;
+  final String? website;
+  final double? rating;
+  final String? notes;
+  final bool visited;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  RoasterEntry copyWith({
+    int? id,
+    String? name,
+    Object? location = labSentinel,
+    Object? website = labSentinel,
+    Object? rating = labSentinel,
+    Object? notes = labSentinel,
+    bool? visited,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) {
+    return RoasterEntry(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      location: location == labSentinel ? this.location : location as String?,
+      website: website == labSentinel ? this.website : website as String?,
+      rating: rating == labSentinel ? this.rating : rating as double?,
+      notes: notes == labSentinel ? this.notes : notes as String?,
+      visited: visited ?? this.visited,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'location': location,
+    'website': website,
+    'rating': rating,
+    'notes': notes,
+    'visited': visited,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
+
+  factory RoasterEntry.fromJson(Map<String, Object?> json) {
+    return RoasterEntry(
+      id: json['id']! as int,
+      name: json['name']! as String,
+      location: json['location'] as String?,
+      website: json['website'] as String?,
+      rating: (json['rating'] as num?)?.toDouble(),
+      notes: json['notes'] as String?,
+      visited: json['visited'] as bool? ?? false,
+      createdAt: DateTime.parse(json['createdAt']! as String),
+      updatedAt: DateTime.parse(json['updatedAt']! as String),
+    );
+  }
+}
