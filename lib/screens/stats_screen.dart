@@ -10,6 +10,7 @@ import '../widgets/brew_components.dart';
 import '../widgets/brew_illustrations.dart';
 import '../widgets/phosphor_shim.dart';
 import 'add_edit_brew_screen.dart';
+import 'lab/cost_screen.dart';
 import 'lab/deep_stats_screen.dart';
 
 /// Analytics screen featuring animated brews-per-method bars, rating
@@ -84,6 +85,12 @@ class _StatsScreenState extends State<StatsScreen> {
       appBar: AppBar(
         title: const Text('Stats'),
         actions: [
+          IconButton(
+            tooltip: 'Cost per cup',
+            onPressed: () => Navigator.of(context)
+                .push(BrewPageRoute<void>(builder: (_) => const CostScreen())),
+            icon: const PhosphorIcon(PhosphorIconsRegular.currencyDollar),
+          ),
           IconButton(
             tooltip: 'Deep stats correlations',
             icon: const PhosphorIcon(PhosphorIconsRegular.chartLineUp),
